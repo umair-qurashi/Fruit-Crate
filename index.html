@@ -1,0 +1,2090 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9c7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fruit Crate">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Fruit Crate</title>
+<meta name="claude:search" content="Fruit Crate is a fruit block puzzle game. You drag lively fruit pieces with eyes and hands into a crate, snip off extra parts with scissors, and bin the leftovers. It has a market-stall look, juice splashes, sounds and endless levels.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#ffe9c7;--ink:#4a2410}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2e1d2b;--ink:#ffe9c7}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2e1d2b;--ink:#ffe9c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 15px/1.4 system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+header{height:64px;background:repeating-linear-gradient(90deg,#e8463c 0 36px,#fff5e4 36px 72px);border-radius:0 0 30px 30px;box-shadow:0 6px 10px #0003;display:grid;place-items:center}
+h1{margin:0;font:800 1.5rem Georgia,serif;background:#4a2410;color:#ffe9c7;padding:3px 18px;border-radius:99px}
+main{max-width:430px;margin:auto;padding:10px 10px 120px}
+#board{display:grid;width:max-content;margin:10px auto;border:14px solid #a8622c;border-radius:20px;background:#6e3c19;box-shadow:0 8px 0 #6e3c19,0 14px 18px #0004,inset 0 0 0 2px #0005}
+#board>i{width:var(--s);height:var(--s);background:#f6d9a8;border:2px solid #e5bd84;border-radius:8px}
+#board>i.pre{background:#b9e58a;border-color:#5a9e2f}
+#msg{display:inline-block;background:#fff8ea;color:#4a2410;padding:6px 16px;border-radius:99px;margin:8px 0;box-shadow:0 3px 0 #0002}
+#tray{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:center;min-height:170px;padding:8px}
+.piece{display:grid;grid-auto-columns:var(--s);grid-auto-rows:var(--s);filter:drop-shadow(0 6px 3px #0005)}
+#tray .piece{animation:breathe 1.8s ease-in-out infinite}
+.tile{position:relative;isolation:isolate;overflow:visible;touch-action:none;cursor:grab;width:var(--s);height:var(--s);border:1px solid #7a351d55;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -5px 8px #35120b30}
+.tile.character-tile{z-index:16}
+.character-art{position:absolute;z-index:18;left:-24%;top:-23%;width:148%;height:148%;max-width:none;object-fit:contain;object-position:center;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 2px #35120b66);transform-origin:50% 78%;animation:characterIdle 2.1s ease-in-out infinite}
+#tray .character-art{left:-20%;top:-20%;width:140%;height:140%}
+.piece .tile.character-tile{isolation:auto}
+@keyframes characterIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2px) rotate(1deg)}}
+.piece .character-art:active{transform:scale(.97)}
+/* Polished fruit skin: glossy highlights, fine dimples and soft dimensional shading. */
+.tile::before{content:"";position:absolute;inset:2px 3px 3px;border-radius:inherit;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 27% 15%,#ffffffa8 0 5%,#ffffff45 13%,transparent 38%),linear-gradient(145deg,#ffffff25 0%,transparent 42%,#35120b24 100%);mix-blend-mode:screen;opacity:.9}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:.32;background-image:radial-gradient(#fff9 0 .7px,transparent 1.5px),radial-gradient(#55200a66 0 .7px,transparent 1.6px);background-size:11px 13px,13px 15px;background-position:1px 2px,6px 7px}
+.tile.fruit-0::after{opacity:.8;background-image:radial-gradient(ellipse,#ffe88a 0 1px,transparent 2px);background-size:12px 13px;background-position:3px 5px}
+.tile.fruit-1::after{opacity:.65;background-image:radial-gradient(circle,#ffedb1 0 1px,transparent 2px),radial-gradient(circle,#a84c0a66 0 .8px,transparent 1.7px);background-size:8px 9px,13px 12px;background-position:2px 2px,7px 5px}
+.tile.fruit-2::after{opacity:.28;background-image:radial-gradient(ellipse,#f6ffbd 0 1px,transparent 2px);background-size:17px 19px}
+.tile.fruit-3::after{opacity:.24;background-image:radial-gradient(circle,#f1d5ff 0 1.2px,transparent 2px);background-size:9px 10px}
+.tile.fruit-4::after{opacity:.85;background-image:radial-gradient(ellipse,#ffe78b 0 1px,transparent 2px);background-size:12px 14px;background-position:3px 4px}
+.tile.fruit-5::after{opacity:.42;background-image:repeating-linear-gradient(105deg,transparent 0 8px,#fff8 9px 10px,transparent 11px 19px),radial-gradient(ellipse,#fff8 0 1px,transparent 2px);background-size:auto,14px 13px}
+/* Fine fruit-specific skin detail, not a flat colour tile. */
+.tile.fruit-0{background-color:#ed284b;border-color:#a90f32}
+.tile.fruit-1{background-color:#ff941e;border-color:#b94d0a}
+.tile.fruit-2{background-color:#83c934;border-color:#477d20}
+.tile.fruit-3{background-color:#9145d0;border-color:#54218c}
+.tile.fruit-4{background-color:#ee304b;border-color:#a90f31}
+.tile.fruit-5{background-color:#f5bd18;border-color:#a77908}
+.tile.fruit-0::after{background-image:radial-gradient(ellipse 2px 3px at 25% 30%,#fff0a6 0 45%,#bf762b 55%,transparent 70%),radial-gradient(ellipse 2px 3px at 70% 70%,#fff0a6 0 45%,#bf762b 55%,transparent 70%);background-size:19px 21px,23px 25px;opacity:.9}
+.tile.fruit-1::after{background-image:radial-gradient(circle,#ffe9a0 0 .8px,transparent 1.7px),radial-gradient(circle,#a74708aa 0 .7px,transparent 1.5px);background-size:7px 8px,11px 12px;opacity:.8}
+.tile.fruit-2::after{background-image:radial-gradient(circle,#f7ffc4 0 .8px,transparent 1.8px),radial-gradient(ellipse at 30% 20%,#ffffff88 0 2%,transparent 24%);background-size:13px 15px,100% 100%;opacity:.55}
+.tile.fruit-3::after{background-image:radial-gradient(circle at 28% 25%,#f7ddff 0 1px,transparent 2px),radial-gradient(circle at 72% 70%,#54248c88 0 2px,transparent 3px);background-size:11px 12px,15px 16px;opacity:.68}
+.tile.fruit-4::after{background-image:radial-gradient(ellipse,#ffe98a 0 1px,transparent 2px),radial-gradient(ellipse at 25% 15%,#ffffff88 0 3%,transparent 30%);background-size:12px 13px,100% 100%;opacity:.7}
+.cut-surface{position:absolute;z-index:4;pointer-events:none;border:1px solid #ffffff99;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse at 25% 18%,#fff9 0 8%,transparent 29%),repeating-radial-gradient(ellipse at 60% 45%,#ffffff38 0 1px,transparent 2px 5px),linear-gradient(135deg,#fff9 0%,var(--cut-flesh,#ffd59a) 24%,var(--juice-color,#f38a27) 76%,#672018 125%);box-shadow:inset 0 1px 4px #fff9,inset 0 -3px 5px #4a160b55,0 0 7px var(--juice-color,#ff9c32)}
+.cut-surface.cut-l{left:-4px;top:3%;height:94%;width:12px}.cut-surface.cut-r{right:-4px;top:3%;height:94%;width:12px}
+.cut-surface.cut-t{top:-4px;left:3%;width:94%;height:12px}.cut-surface.cut-b{bottom:-4px;left:3%;width:94%;height:12px}
+.juice-drip{position:absolute;z-index:7;pointer-events:none;width:8px;height:11px;background:radial-gradient(circle at 28% 20%,#fff 0 9%,var(--juice-light,#ffd5a0) 14%,var(--juice-color,#f38a27) 58%,var(--juice-dark,#8f201d) 100%);border:1px solid #ffffff55;border-radius:60% 35% 65% 55%;filter:drop-shadow(0 2px 2px #35100b99);animation:juiceDrip 1.05s ease-in infinite}
+.juice-drip.cut-l{left:-1px;top:60%}.juice-drip.cut-r{right:-1px;top:56%}.juice-drip.cut-t{left:62%;top:-1px}.juice-drip.cut-b{left:36%;bottom:-1px}
+@keyframes juiceDrip{0%{transform:translateY(-2px) scale(.45);opacity:0}22%{transform:translateY(0) scale(1);opacity:1}70%{transform:translateY(12px) scale(.9);opacity:.95}100%{transform:translateY(22px) scale(.5);opacity:0}}
+.slice-flash{position:fixed;z-index:40;pointer-events:none;border-radius:999px;background:linear-gradient(90deg,transparent,#fff 18%,var(--juice-color,#ff6b28) 38%,#fff 52%,var(--juice-color,#ff6b28) 72%,transparent);box-shadow:0 0 7px #fff,0 0 15px var(--juice-color,#ff6b28);transform:scale(.15);opacity:0}
+.slice-flash.vertical{width:8px;transform-origin:center;animation:sliceVertical .34s cubic-bezier(.2,.8,.2,1) forwards}
+.slice-flash.horizontal{height:8px;transform-origin:center;animation:sliceHorizontal .34s cubic-bezier(.2,.8,.2,1) forwards}
+.slice-scissors{position:fixed;z-index:42;width:38px;height:38px;pointer-events:none;filter:drop-shadow(0 3px 2px #35120b88);animation:scissorsSnip .48s cubic-bezier(.2,.8,.2,1) forwards}
+.slice-scissors svg{width:100%;height:100%;overflow:visible}
+.fresh-cut-fragment{animation:fragmentSplit .42s cubic-bezier(.18,.75,.25,1) both,breathe 1.8s ease-in-out infinite}
+@keyframes fragmentSplit{0%{transform:translate(var(--split-x,0),var(--split-y,0)) scale(.94);filter:brightness(1.25) drop-shadow(0 0 8px var(--juice-color,#ff8b2b));opacity:.72}65%{transform:translate(calc(var(--split-x,0)*-.12),calc(var(--split-y,0)*-.12)) scale(1.035);opacity:1}100%{transform:translate(0,0) scale(1);filter:drop-shadow(0 6px 3px #0005);opacity:1}}
+@keyframes scissorsSnip{0%{opacity:0;transform:translate(-12px,-9px) rotate(-38deg) scale(.55)}25%{opacity:1;transform:translate(0,0) rotate(10deg) scale(1.08)}55%{opacity:1;transform:translate(2px,1px) rotate(-12deg) scale(.95)}100%{opacity:0;transform:translate(9px,7px) rotate(22deg) scale(.7)}}
+@keyframes sliceVertical{0%{opacity:0;transform:scaleY(.05) rotate(18deg)}35%{opacity:1;transform:scaleY(1.15) rotate(-8deg)}70%{opacity:1;transform:scaleY(1) rotate(0)}100%{opacity:0;transform:scaleY(.8) translateX(5px)}}
+@keyframes sliceHorizontal{0%{opacity:0;transform:scaleX(.05) rotate(-12deg)}35%{opacity:1;transform:scaleX(1.15) rotate(6deg)}70%{opacity:1;transform:scaleX(1) rotate(0)}100%{opacity:0;transform:scaleX(.8) translateY(5px)}}
+.cutting #tray .r{border-right:3px dashed #fff}.cutting #tray .b{border-bottom:3px dashed #fff}
+.pop{animation:pop .4s}
+.face{position:absolute;inset:0;z-index:3;pointer-events:none;--lx:0%;--ly:0%;filter:drop-shadow(0 2px 1px #35120b66)}
+.face b{position:absolute;top:18%;left:13%;width:34%;height:40%;border-radius:50%;background:radial-gradient(ellipse at 35% 22%,#fff 0 58%,#e8dcd3 100%);border:2px solid #2b140a;overflow:hidden;box-shadow:inset 0 -2px 3px #4d1d1644,0 2px 2px #fff8;animation:blink 3.4s infinite}
+.face b+b{left:53%}
+.face b i{position:absolute;left:22%;top:24%;width:56%;height:54%;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff 0 12%,transparent 14%),radial-gradient(circle at 65% 30%,#fff 0 18%,#48251a 21%,#1c0c05 58%,#090403 100%);box-shadow:0 1px 2px #1b0909aa;transform:translate(var(--lx),var(--ly));transition:transform .15s}
+.face u{position:absolute;left:36%;top:64%;width:28%;height:12%;border-bottom:3px solid #2b140a;border-radius:50%;filter:drop-shadow(0 1px 0 #fff8)}
+.happy u,.win u{height:24%;border:0;background:#7a1028;border-radius:0 0 30px 30px}
+.win b{background:none;border:0;border-top:4px solid #2b140a}.win b i{display:none}
+.scared b{height:48%;top:10%}.scared b i{width:34%;height:34%;left:33%;top:33%}
+.scared u,.cry u{left:40%;width:20%;height:26%;border:0;background:#7a1028;border-radius:50%}
+.cry b:after{content:"";position:absolute;left:35%;bottom:0;width:30%;height:40%;border-radius:50%;background:#4ab8ff;animation:tear .5s infinite}
+.face s{position:absolute;top:40%;right:82%;width:62%;height:52%;transform-origin:100% 70%;animation:wave 1.1s ease-in-out infinite alternate}
+.face s.right{right:auto;left:82%;transform-origin:0 70%;--d:-1}
+.face s{filter:drop-shadow(0 2px 1px #35120b66)}
+.face s svg{display:block;width:100%;height:100%;overflow:visible}
+.face s.right svg{transform:scaleX(-1)}
+.scared s,.win s{top:8%;animation:wave .2s infinite alternate}
+.leaf{position:absolute;top:-14%;left:40%;width:30%;height:22%;background:#3fa34d;border-radius:0 100% 0 100%}
+#ghost{position:fixed;z-index:5;pointer-events:none}#ghost .tile{pointer-events:none}
+#bin{position:fixed;right:max(8px,calc((100vw - 430px)/2 + 8px));bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:12;display:block;width:112px;height:128px;margin:0;border:0;opacity:0;pointer-events:none;transform:translateY(12px) scale(.9);filter:drop-shadow(0 7px 5px #0004);transition:opacity .25s,transform .25s,filter .25s;isolation:isolate}
+#bin.ready{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 8px 8px #0005)}
+.bin-mouth{position:absolute;z-index:1;left:15px;right:15px;top:17px;height:22px;border-radius:50%;background:radial-gradient(ellipse,#211127 0 46%,#5a3179 52% 68%,#b18ad2 75%);box-shadow:inset 0 4px 6px #13091b,0 2px 4px #0005}
+.bin-body{position:absolute;z-index:2;left:4px;top:24px;width:104px;height:100px;overflow:visible}
+.bin-lid{position:absolute;z-index:4;left:-1px;top:3px;width:114px;height:38px;overflow:visible;transform-origin:87% 78%;transform:rotate(0deg);transition:transform .48s cubic-bezier(.2,.75,.2,1)}
+#bin.open .bin-lid{transform:rotate(-43deg) translate(-5px,-8px)}
+#bin.open{opacity:1;filter:drop-shadow(0 0 10px #b98be7) drop-shadow(0 8px 8px #0005)}
+#bin.open .bin-mouth{box-shadow:inset 0 3px 8px #090610,0 0 14px #e4c2ff}
+.bin-label{position:absolute;z-index:5;left:0;right:0;bottom:4px;font-size:8px;letter-spacing:.08em;color:#f8e8ff;text-shadow:0 1px 2px #291137;pointer-events:none}
+#bin.shake{animation:binShake .42s ease-in-out}
+#bin.hint-bin{opacity:1;outline:3px solid #ffd34e;outline-offset:2px;border-radius:22px}
+@keyframes binShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.cleanup-flyer{position:fixed;z-index:80;pointer-events:none;margin:0;transform-origin:center center;filter:drop-shadow(0 10px 8px #0006)}
+body.cleaning #tray .piece{opacity:.25;pointer-events:none}
+body.cleaning nav button:not(#sound):not(#audio-settings){opacity:.45;pointer-events:none}
+#audio-settings{padding:7px 10px;border-radius:99px;background:#fff8ea;box-shadow:0 3px 0 #0002;font-size:.75rem;white-space:nowrap}
+.audio-panel{position:fixed;z-index:25;left:12px;right:12px;bottom:86px;width:min(390px,calc(100% - 24px));margin:auto;padding:15px 16px 14px;border:4px solid #a8622c;border-radius:20px;background:#fff3dc;color:#4a2410;box-shadow:0 8px 0 #6e3c19,0 14px 28px #0005;text-align:left}
+.audio-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.audio-panel-head strong{font:800 1.12rem Georgia,serif}
+.audio-panel-head button{width:30px;height:30px;border-radius:50%;background:#ffc15c;font-size:1rem}
+.audio-control{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:10px 0;font-size:.85rem}
+.audio-control input{grid-column:1/-1;width:100%;accent-color:#e8463c}
+.audio-value{font-variant-numeric:tabular-nums;color:#9b4c1d}
+.audio-note{margin:8px 0 0;font-size:.68rem;line-height:1.4;color:#85512f}
+
+button{font:800 .8rem system-ui;border:0;cursor:pointer;color:#3a1c0a}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:10px 8px calc(12px + env(safe-area-inset-bottom,0px));background:#8a4d22;border-radius:24px 24px 0 0;box-shadow:0 -4px 12px #0004;z-index:4}
+nav button{position:relative;flex:1;width:74px;max-width:74px;padding:8px 0 6px;border-radius:18px;background:#ffc15c;box-shadow:0 5px 0 #b86a14}
+nav button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86a14}
+nav button:disabled{opacity:.45}
+nav svg{display:block;margin:0 auto 2px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#left{position:absolute;top:-8px;right:-6px;min-width:24px;border-radius:99px;background:#e8463c;color:#fff;font-style:normal;line-height:24px}
+.cutting #cut{background:#ff6b5e}
+.go{position:fixed;z-index:13;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;margin:0;padding:12px 28px;min-width:150px;font-size:1rem;border-radius:99px;background:#7ed957;box-shadow:0 5px 0 #3f8f24;animation:pop .9s infinite}
+.drop{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:9}
+#hand{position:fixed;width:58px;margin:-4px 0 0 -26px;pointer-events:none;z-index:8;filter:drop-shadow(0 6px 4px #0005)}
+
+.status-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:42px}
+#msg{max-width:calc(100% - 104px);font-size:.88rem}
+#help{padding:7px 10px;border-radius:99px;background:#fff8ea;box-shadow:0 3px 0 #0002;font-size:.75rem;white-space:nowrap}
+#board.preview-valid{border-color:#579a32;box-shadow:0 8px 0 #4d882b,0 14px 18px #0004,inset 0 0 0 2px #0005}
+#board.preview-invalid{border-color:#d94a3d;box-shadow:0 8px 0 #a92e26,0 14px 18px #0004,inset 0 0 0 2px #0005}
+#board>i.pre{background:#b9e58a;border-color:#579a32;box-shadow:inset 0 0 0 2px #ffffff66}
+#board>i.pre.bad{background:#f3a49a;border-color:#c33e35;box-shadow:inset 0 0 0 2px #ffffff66}
+.cutting #tray .tile.r,.cutting #board .tile.r{border-right:3px dashed #fff;filter:brightness(1.06)}
+.cutting #tray .tile.b,.cutting #board .tile.b{border-bottom:3px dashed #fff;filter:brightness(1.06)}
+.cutting .piece{animation:breathe .7s ease-in-out infinite}
+.face.excited b{transform:scale(1.08)}
+.face::after{content:"";position:absolute;left:13%;right:13%;top:54%;height:12%;pointer-events:none;background:radial-gradient(ellipse at 12% 50%,#ff8b8b77 0 35%,transparent 70%),radial-gradient(ellipse at 88% 50%,#ff8b8b77 0 35%,transparent 70%);filter:blur(1px)}
+.face.excited u{height:26%;border:0;background:#7a1028;border-radius:0 0 32px 32px}
+.face.cry b{background:#fff}
+.face.cry u{left:39%;width:22%;height:22%;border:0;background:#7a1028;border-radius:50%}
+#hint{background:#ffe07a;box-shadow:0 5px 0 #c99427}
+#hint:active{box-shadow:0 1px 0 #c99427}
+.piece.hint-piece{position:relative;z-index:6;animation:hintPulse .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 7px #ffb300) drop-shadow(0 5px 3px #0005)}
+#board>.cell.hint-target{position:relative;z-index:2;background:#b9e58a;border:3px solid #4e982a;box-shadow:inset 0 0 0 2px #ffffff88;animation:hintPulse .7s ease-in-out infinite alternate}
+.tile.hint-seam-target{z-index:4}
+.tile.hint-seam-target::after{content:"";position:absolute;z-index:8;pointer-events:none;filter:drop-shadow(0 0 4px #ff8a00);animation:hintPulse .45s ease-in-out infinite alternate}
+.tile.hint-seam-target[data-hint-side="r"]::after{top:3%;right:-2px;height:94%;border-right:4px dashed #fff}
+.tile.hint-seam-target[data-hint-side="b"]::after{left:3%;bottom:-2px;width:94%;border-bottom:4px dashed #fff}
+.tile.hint-seam-target[data-hint-side="l"]::after{top:3%;left:-2px;height:94%;border-left:4px dashed #fff}
+.tile.hint-seam-target[data-hint-side="t"]::after{left:3%;top:-2px;width:94%;border-top:4px dashed #fff}
+#bin.hint-bin{opacity:1;outline:4px solid #ffd34e;outline-offset:4px;animation:hintPulse .55s ease-in-out infinite alternate}
+#ghost.fits{filter:drop-shadow(0 7px 4px #3f982a88)}
+#ghost.blocked{filter:drop-shadow(0 7px 4px #c8322c99)}
+.tutorial-backdrop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:#351b0dcc;backdrop-filter:blur(4px)}
+.tutorial-card{width:min(100%,390px);padding:22px 20px 18px;border:5px solid #a8622c;border-radius:26px;background:#fff3dc;color:#4a2410;box-shadow:0 12px 0 #6e3c19,0 22px 45px #0006;text-align:center}
+.tutorial-kicker{font-size:.7rem;letter-spacing:.12em;font-weight:900;color:#b14a2d}
+.tutorial-icon{display:grid;place-items:center;width:76px;height:76px;margin:12px auto 8px;border-radius:22px;background:#ffd18a;box-shadow:inset 0 -5px 0 #e5a04a;font-size:2.8rem}
+.tutorial-card h2{margin:4px 0 8px;font:800 1.55rem Georgia,serif}
+.tutorial-card p{margin:0 auto;max-width:310px;font-size:.98rem;line-height:1.55;font-weight:700}
+.tutorial-example{margin:14px auto 4px;padding:10px 12px;border:2px dashed #ce9a56;border-radius:14px;background:#ffebc7;font-size:.8rem;font-weight:800}
+.tutorial-dots{display:flex;justify-content:center;gap:7px;margin:16px 0 13px}
+.tutorial-dots i{width:8px;height:8px;border-radius:50%;background:#d9b98e}
+.tutorial-dots i.active{width:22px;border-radius:99px;background:#e8463c}
+.tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tutorial-actions button{min-width:75px;padding:10px 13px;border-radius:99px;background:#ffc15c;box-shadow:0 4px 0 #b86a14}
+.tutorial-actions button.primary{flex:1;background:#7ed957;box-shadow:0 4px 0 #3f8f24;font-size:.9rem}
+.tutorial-actions button:disabled{opacity:.35;box-shadow:none}
+body.modal-open{overflow:hidden}
+@media(max-width:370px){
+  nav{gap:8px;padding-left:6px;padding-right:6px}
+  nav button{flex:1;width:auto;max-width:74px;font-size:.73rem}
+  #msg{font-size:.8rem;padding:6px 10px}
+  .tutorial-card{padding:18px 14px 15px}
+}
+@media(prefers-reduced-motion:reduce){.tutorial-card *,#help{animation:none!important;transition:none!important}}
+
+[hidden]{display:none}
+@keyframes blink{93%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes breathe{50%{transform:scale(1.04,.96)}}
+@keyframes pop{35%{transform:scale(1.12,.88)}65%{transform:scale(.95,1.05)}}
+@keyframes wave{from{transform:rotate(calc(var(--d,1)*-16deg))}to{transform:rotate(calc(var(--d,1)*26deg))}}
+@keyframes tear{to{transform:translateY(60%);opacity:0}}
+@keyframes hintPulse{from{transform:scale(1)}to{transform:scale(1.055)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Stage A polish: mobile-first sizing, clear hint instructions, and fixed-position reward button. */
+html{min-height:100%;overscroll-behavior-y:contain;-webkit-text-size-adjust:100%}
+body{min-height:100svh;overflow-x:clip;overscroll-behavior-y:contain;touch-action:pan-y}
+header{height:clamp(48px,7svh,62px);min-height:48px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#dc443a 0 34px,#fff3dc 34px 68px);}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 7px,#8d2b20 8px,transparent 9px 14px),linear-gradient(180deg,#fff9,transparent 40%,#5a1d12aa)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:13px;background:radial-gradient(ellipse at 50% 0,#fff5e4 0 56%,transparent 60%) 0 0/42px 14px repeat-x;filter:drop-shadow(0 2px 1px #8f4a2b);pointer-events:none}
+header h1{position:relative;z-index:1;padding:4px 20px 5px;border:2px solid #7d4626;background:repeating-linear-gradient(0deg,#6a371d 0 4px,#784323 5px 8px);box-shadow:inset 0 2px 3px #fff4,0 3px 0 #3d2114,0 5px 10px #35120b55;color:#fff1d4;text-shadow:0 2px 2px #3b1a0b;}
+main{width:min(100%,460px);padding:clamp(4px,1.2svh,10px) 9px calc(72px + env(safe-area-inset-bottom,0px));}
+.status-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:40px;align-items:center;}
+#msg{min-width:0;max-width:100%;margin:3px 0;padding:6px 9px;font-size:clamp(.68rem,2.6vw,.84rem);line-height:1.25;}
+#audio-settings,#help{min-height:38px;padding:7px 9px;font-size:clamp(.65rem,2.4vw,.75rem);}
+#board{max-width:100%;margin:clamp(4px,.8svh,9px) auto;border-width:clamp(9px,3vw,14px);}
+#board>.cell{min-width:0;min-height:0}
+#tray{min-height:clamp(92px,17svh,146px);gap:clamp(8px,2.2vw,16px);padding:6px 2px 9px;align-content:center;}
+#tray .piece{max-width:100%;}
+#tray .tile{touch-action:none;}
+nav#game-nav{min-height:64px;display:flex;align-items:stretch;justify-content:space-between;gap:clamp(3px,1.25vw,9px);padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:linear-gradient(180deg,#9c612f 0%,#79421f 100%);box-shadow:0 -4px 14px #3d1c0e38,inset 0 1px 0 #e7b779;}
+nav#game-nav button{flex:1 1 0;width:auto;max-width:none;min-width:0;min-height:50px;padding:5px 1px 4px;border-radius:14px;background:linear-gradient(180deg,#ffdf93,#f4b64e);box-shadow:0 3px 0 #a86626,inset 0 1px 0 #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(.61rem,2.3vw,.76rem);line-height:1.05;white-space:nowrap;}
+nav#game-nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #a86626,inset 0 1px 0 #fff8;}
+nav#game-nav button:disabled{opacity:.42;filter:grayscale(.25)}
+nav#game-nav svg{width:clamp(19px,6vw,25px);height:clamp(19px,6vw,25px);margin:0 auto 1px;}
+#left{top:-5px;right:-3px;min-width:19px;line-height:19px;font-size:.65rem;}
+.go{left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(76vw,285px);min-width:190px;min-height:54px;padding:13px 24px;border:2px solid #3d8527;background:linear-gradient(180deg,#b3ed79 0%,#7fce4d 55%,#5cae37 100%);color:#244416;text-shadow:0 1px #fff8;box-shadow:0 4px 0 #3e8126,inset 0 2px 0 #ffffff99,0 7px 15px #3b6b2533;letter-spacing:.01em;animation:nextGlow 2.2s ease-in-out infinite;transform:translateX(-50%);}
+.go:active{transform:translateX(-50%) scale(.985);box-shadow:0 2px 0 #3e8126,inset 0 2px 0 #ffffff99;}
+@keyframes nextGlow{0%,100%{filter:saturate(1);box-shadow:0 4px 0 #3e8126,inset 0 2px 0 #ffffff99,0 7px 15px #3b6b2533}50%{filter:saturate(1.08);box-shadow:0 4px 0 #3e8126,inset 0 2px 0 #ffffff99,0 8px 19px #77bb4c66}}
+#bin{right:max(8px,calc((100vw - 430px)/2 + 10px));bottom:calc(82px + env(safe-area-inset-bottom,0px));width:clamp(92px,29vw,118px);height:clamp(108px,34vw,136px);}
+.bin-body{width:100%;height:83%;top:20px;left:0;}
+.bin-lid{width:105%;height:32%;left:-2.5%;top:0;}
+.bin-mouth{left:13%;right:13%;top:13%;height:20%;}
+.bin-label{font-size:clamp(6px,1.8vw,8px);bottom:3px;}
+.audio-panel{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-height:min(65svh,360px);overflow:auto;}
+.audio-control input{min-height:28px;touch-action:pan-x;}
+.tutorial-backdrop{padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+.tutorial-card{width:min(100%,390px);max-height:calc(100svh - 24px - env(safe-area-inset-top,0px));overflow:auto;padding:clamp(15px,3.5vh,22px) clamp(13px,4vw,20px) 16px;}
+.tutorial-card p{font-size:clamp(.88rem,3.5vw,.98rem);}
+.tutorial-actions button{min-height:44px;}
+.hint-guide{width:min(100%,430px);margin:3px auto 7px;padding:9px 11px;display:flex;align-items:center;gap:9px;border:2px solid #d49b38;border-radius:14px;background:linear-gradient(180deg,#fff4cf,#ffe3a1);box-shadow:0 3px 0 #b77b30;text-align:left;color:#603719;}
+.hint-guide[hidden]{display:none;}
+.hint-guide-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:#ffcf65;font-size:1.15rem;}
+.hint-guide-copy{min-width:0;flex:1;display:grid;gap:2px;}
+.hint-guide-copy strong{font-size:.73rem;letter-spacing:.035em;}
+.hint-guide-copy small{font-size:.68rem;line-height:1.25;font-weight:700;}
+#hint-guide-close{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#f4bd5a;font-size:1rem;}
+.hint-pointer{position:fixed;z-index:28;pointer-events:none;display:grid;justify-items:center;gap:0;filter:drop-shadow(0 2px 2px #4b260c66);animation:hintPointerBob .6s ease-in-out infinite alternate;}
+.hint-pointer span{padding:3px 7px;border-radius:99px;background:#fff0a8;border:2px solid #e39b23;color:#743d16;font-size:10px;font-weight:1000;letter-spacing:.04em;white-space:nowrap;}
+.hint-pointer b{font-size:25px;line-height:1.05;}
+@keyframes hintPointerBob{to{transform:translateY(5px)}}
+#board>.cell.hint-target{outline:2px solid #4f982a;outline-offset:-3px;}
+.tile.hint-seam-target{filter:drop-shadow(0 0 5px #ffb423) brightness(1.06);}
+#cut{touch-action:manipulation;}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+@media(max-width:700px){
+  #tray{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;min-height:clamp(108px,18svh,136px);max-height:140px;gap:12px;padding:8px 13px 12px;scrollbar-width:thin;scrollbar-color:#c28b4c #f6dfbd;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+  #tray .piece{flex:0 0 auto;scroll-snap-align:center;}
+  #tray .tile{touch-action:none;}
+  #tray::after{content:"";position:sticky;right:0;flex:0 0 8px;align-self:stretch;background:linear-gradient(90deg,transparent,#ffe9c7);pointer-events:none;}
+}
+@media(max-width:370px){
+  main{padding-left:6px;padding-right:6px;}
+  .status-row{grid-template-columns:minmax(0,1fr) auto auto;gap:4px;}
+  #audio-settings,#help{padding:6px 7px;font-size:.63rem;}
+  nav#game-nav{gap:3px;padding-left:5px;padding-right:5px;}
+  nav#game-nav button{font-size:.59rem;border-radius:11px;}
+  nav#game-nav svg{width:19px;height:19px;}
+  #tray{gap:7px;}
+}
+@media(max-height:700px){
+  header{height:48px;}
+  main{padding-top:3px;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));}
+  #tray{min-height:88px;gap:8px;padding-top:3px;padding-bottom:5px;}
+  #board{margin-top:4px;margin-bottom:4px;}
+  nav#game-nav{min-height:60px;padding-top:5px;}
+  nav#game-nav button{min-height:48px;}
+  .tutorial-icon{width:58px;height:58px;font-size:2.1rem;margin:7px auto;}
+  .tutorial-dots{margin:10px 0;}
+}
+@media(prefers-reduced-motion:reduce){.go,.hint-pointer{animation:none!important}}
+
+
+.audio-extra{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:.82rem;font-weight:800}.audio-extra input{width:19px;height:19px;accent-color:#6fae43}
+/* Stage B: full app navigation, level map, intro and reward screens. */
+.app-screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 0%,#fff8e7 0%,#ffe8c1 58%,#f4cf94 100%);color:#4a2410}
+.app-screen[hidden]{display:none!important}
+body:not(.playing) #game-header,body:not(.playing) main{display:none!important}
+#game-header{position:relative}
+#game-header h1{max-width:calc(100% - 86px)}
+#game-menu{position:absolute;z-index:3;left:10px;top:50%;transform:translateY(-50%);width:42px;height:40px;border-radius:13px;background:linear-gradient(#fff0c4,#efb452);box-shadow:0 3px 0 #a86626,inset 0 1px 0 #fff9;font-size:19px}
+.splash-screen,.menu-screen{background:linear-gradient(180deg,#fff1d4,#f7d7a0 72%,#e7bc7d)}
+.splash-awning,.menu-awning{position:absolute;left:0;right:0;top:0;height:72px;background:repeating-linear-gradient(90deg,#e3483d 0 34px,#fff6e4 34px 68px);box-shadow:0 5px 8px #55240c33}
+.splash-awning:after,.menu-awning:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:18px;background:radial-gradient(ellipse at 50% 0,#fff5e6 0 58%,transparent 62%) 0 0/42px 18px repeat-x}
+.splash-brand{z-index:1;display:grid;justify-items:center;gap:3px;margin-top:20px}
+.brand-fruits{display:flex;align-items:end;justify-content:center;height:160px;gap:0}
+.brand-fruits img{width:clamp(92px,27vw,142px);height:clamp(115px,34vw,170px);object-fit:contain;filter:drop-shadow(0 7px 4px #5a2e1655);animation:menuFruitBob 1.8s ease-in-out infinite alternate}
+.brand-fruits img:nth-child(2){animation-delay:.2s;transform:scale(1.1)}.brand-fruits img:nth-child(3){animation-delay:.4s}
+.brand-plaque,.menu-title-plaque{padding:11px 28px 10px;border:4px solid #8f542a;border-radius:23px;background:repeating-linear-gradient(0deg,#754323 0 5px,#84502b 6px 11px);box-shadow:inset 0 2px 3px #fff6,0 6px 0 #5d321b,0 12px 20px #55290d44;color:#fff0cc;text-shadow:0 3px 2px #42200f;text-align:center}
+.brand-plaque strong{display:block;font:900 clamp(2.7rem,11vw,4.1rem)/.98 Georgia,serif;letter-spacing:-.04em}.brand-plaque small{display:block;margin-top:7px;font-size:10px;letter-spacing:.18em;color:#ffe2a7}
+.brand-leaves{display:block;color:#a9d36d;font-size:23px}
+.splash-ground{position:absolute;bottom:9%;font:italic 16px Georgia,serif;color:#794b27}
+.boot-skip{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:9px 18px;border-radius:99px;background:#fff4d9;color:#75421e;box-shadow:0 3px 0 #c28a4c}
+.loading-card{width:min(100%,360px);padding:27px 24px 23px;border:4px solid #a8622c;border-radius:26px;background:linear-gradient(#fff8e9,#ffe4b7);box-shadow:0 7px 0 #6e3c19,0 16px 28px #54280e44;text-align:center}
+.loading-fruit{font-size:45px;letter-spacing:8px;animation:menuFruitBob 1s ease-in-out infinite alternate}.loading-card h2{margin:9px 0 4px;font:900 25px Georgia,serif}.loading-card p{margin:0 0 15px;font-size:13px;color:#8a5a32}.loading-track{height:13px;border:2px solid #a66a31;border-radius:99px;background:#f2c98e;overflow:hidden;box-shadow:inset 0 2px 3px #74431c44}.loading-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#87c64f,#b8df68);transition:width .16s}.loading-card strong{display:block;margin-top:9px;font-size:12px;color:#7a4b28}
+.menu-screen{justify-content:flex-start;gap:0;padding-top:calc(78px + env(safe-area-inset-top,0px));padding-bottom:calc(17px + env(safe-area-inset-bottom,0px))}
+.menu-topline{z-index:1;width:min(100%,440px);display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.16em;color:#95643a;font-weight:1000}.round-icon{width:42px;height:42px;border-radius:50%;background:linear-gradient(#fff0cb,#eeb85f);box-shadow:0 4px 0 #ae702e,inset 0 1px 0 #fff9;font-size:22px}
+.menu-hero{width:min(100%,440px);display:grid;justify-items:center;gap:0;margin-top:6px}.menu-mascots{display:flex;align-items:end;justify-content:center;height:clamp(132px,23vh,190px);gap:0}.menu-mascots img{width:clamp(95px,28vw,138px);height:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #512b1944);animation:menuFruitBob 2s ease-in-out infinite alternate}.menu-mascots img:nth-child(2){height:112%;animation-delay:.3s}.menu-mascots img:nth-child(3){animation-delay:.55s}
+@keyframes menuFruitBob{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}}
+.menu-title-plaque{padding:8px 25px 7px;border-radius:19px}.menu-title-plaque span{display:block;font-size:17px;color:#b3d77c}.menu-title-plaque h1{margin:0;padding:0;background:none;border:0;box-shadow:none;font:900 clamp(2.1rem,9vw,3.05rem)/.95 Georgia,serif}.menu-title-plaque small{display:block;margin-top:7px;color:#ffe1a2;font-size:8px;letter-spacing:.19em}.menu-tagline{margin:13px 0 2px;font:italic 13px Georgia,serif;color:#80512d;text-align:center}
+.menu-actions{width:min(100%,360px);display:grid;gap:11px;margin-top:auto;margin-bottom:auto;padding:15px 0 10px}.menu-primary,.menu-secondary{width:100%;min-height:54px;padding:12px 18px;border-radius:17px;font-size:16px;font-weight:1000;letter-spacing:.01em;touch-action:manipulation}.menu-primary{display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid #4a8529;background:linear-gradient(180deg,#c3ed86,#86cf50 60%,#66b43e);color:#244218;text-shadow:0 1px #fff9;box-shadow:0 5px 0 #3c7b25,inset 0 2px 0 #fff9,0 9px 14px #558b2c33}.menu-primary:active{transform:translateY(2px);box-shadow:0 3px 0 #3c7b25,inset 0 2px 0 #fff9}.menu-primary span{font-size:20px}.menu-secondary{border:2px solid #a96b2f;background:linear-gradient(180deg,#fff0c8,#f2c36f);color:#633719;box-shadow:0 4px 0 #a96b2f,inset 0 1px 0 #fff9}.menu-daily{position:relative;min-height:47px;padding:9px 16px;border:1px solid #c99a50;border-radius:14px;background:linear-gradient(180deg,#fff5d7,#f4d28d);box-shadow:0 3px 0 #bd8740,inset 0 1px 0 #fff9;color:#71451f;font-size:13px;font-weight:1000;text-align:center}.menu-daily small{display:block;margin-top:2px;font-size:8px;letter-spacing:.13em;color:#9b6d38}.menu-daily:active{transform:translateY(1px);box-shadow:0 2px 0 #bd8740}
+.menu-mini-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-mini-row button{min-height:43px;border:1px solid #c18d50;border-radius:13px;background:#fff3d9;color:#75451f;box-shadow:0 3px 0 #d0a06a;font-size:13px}.menu-footer{width:min(100%,440px);display:flex;justify-content:space-between;gap:8px;color:#9b7049;font-size:8px;letter-spacing:.11em;font-weight:900}
+.screen-heading{width:min(100%,480px);display:flex;align-items:center;gap:12px;margin:4px auto 13px}.screen-heading>div{flex:1;text-align:left}.screen-heading small{font-size:9px;letter-spacing:.15em;color:#a16e3d;font-weight:1000}.screen-heading h2{margin:1px 0 0;font:900 25px Georgia,serif;color:#5a3219}.back-button{width:44px;height:44px;border-radius:14px;background:linear-gradient(#fff0c9,#efbd69);box-shadow:0 3px 0 #aa6b2f;font-size:34px;line-height:1;color:#71431f}.map-progress{font-size:11px;font-weight:1000;color:#8a5b31;background:#fff2d4;padding:7px 10px;border-radius:99px}
+.map-screen{justify-content:flex-start;padding-top:calc(18px + env(safe-area-inset-top,0px));background:linear-gradient(180deg,#fff0d1,#f6d8a7 58%,#e9bf83)}.map-summary{width:min(100%,480px);display:flex;justify-content:space-between;gap:8px;margin:0 auto 13px;padding:10px 12px;border-radius:13px;background:#fff4dd;border:1px solid #dfb77c;color:#855328;font-size:11px}.level-grid{width:min(100%,480px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;padding:4px 3px 18px;align-content:start;flex:1}.level-button{position:relative;aspect-ratio:1;min-width:0;border:2px solid #a86e32;border-radius:15px;background:linear-gradient(180deg,#fff0c8,#e9b65c);box-shadow:0 4px 0 #a66a2d,inset 0 1px 0 #fff9;color:#633719;font-size:clamp(14px,4vw,19px);font-weight:1000}.level-button.unlocked{cursor:pointer}.level-button.current{border-color:#4f8d2f;background:linear-gradient(#d5f1a1,#8dcc58);box-shadow:0 4px 0 #477d2b,0 0 0 3px #ffffff88}.level-button.completed{background:linear-gradient(#fff5d9,#f5d17e)}.level-button.locked{opacity:.48;filter:grayscale(.65)}.level-button .level-star{position:absolute;left:0;right:0;bottom:3px;font-size:10px;letter-spacing:1px;color:#d28b18;text-shadow:0 1px #fff}.map-legend{width:min(100%,480px);display:flex;justify-content:space-around;gap:5px;padding:9px 5px;border-top:1px solid #d5aa70;color:#8b6139;font-size:10px;font-weight:800}
+.intro-screen{background:radial-gradient(ellipse at 50% 10%,#fff8e6,#f7d9a6 70%,#e7bd7f)}.intro-card{width:min(100%,390px);padding:18px 20px 16px;border:5px solid #a8622c;border-radius:27px;background:linear-gradient(180deg,#fff8e9,#ffe4b8);box-shadow:0 7px 0 #714020,0 16px 30px #60300f44;text-align:center}.intro-fruit-row{height:94px;display:flex;justify-content:center;align-items:center}.intro-fruit-row img{height:112px;width:105px;object-fit:contain;filter:drop-shadow(0 4px 3px #63351e44)}.intro-kicker{display:block;color:#a16c3b;font-size:9px;letter-spacing:.14em;font-weight:1000}.intro-level{display:inline-block;margin:10px auto 6px;padding:5px 18px;border-radius:99px;background:#8a4d25;color:#fff1d6;font:900 20px Georgia,serif;box-shadow:0 3px 0 #653719}.intro-card h2{margin:5px 0 7px;font:900 23px Georgia,serif}.intro-card>p{font-size:13px;color:#80542e;line-height:1.45}.intro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.intro-stats div{padding:9px 5px;border-radius:12px;background:#fff1d1;border:1px solid #e4bd7e}.intro-stats span,.complete-stats span{display:block;font-size:8px;letter-spacing:.12em;color:#a06d3c;font-weight:1000}.intro-stats b,.complete-stats b{display:block;margin-top:4px;font-size:14px;color:#61391f}.intro-tip{padding:9px 10px;border-radius:11px;background:#f9edce;font-size:11px!important}.intro-card .menu-primary{margin-top:12px}.text-button{min-height:43px;padding:9px 15px;border-radius:12px;background:transparent;color:#8b5c34;font-weight:900;text-decoration:underline}
+.complete-screen{background:radial-gradient(ellipse at 50% 25%,#fff9e9,#f9dca9 70%,#e7bc7a)}.complete-card{position:relative;width:min(100%,410px);padding:17px 19px 15px;border:5px solid #a8622c;border-radius:28px;background:linear-gradient(180deg,#fff9ec,#ffe6bb);box-shadow:0 7px 0 #714020,0 16px 30px #60300f44;text-align:center;z-index:1}.complete-confetti{position:absolute;top:9%;left:0;right:0;text-align:center;color:#dc9a37;font-size:25px;letter-spacing:5px;animation:confettiFloat 2.5s ease-in-out infinite alternate}.complete-mascots{height:105px;display:flex;align-items:center;justify-content:center;gap:0}.complete-mascots img{height:125px;width:125px;object-fit:contain;filter:drop-shadow(0 4px 3px #63351e44)}.complete-ribbon{padding:9px 8px;border:3px solid #7a451f;border-radius:13px;background:linear-gradient(#f8d37e,#c78331);color:#fff8df;font:1000 clamp(20px,6vw,27px) Georgia,serif;text-shadow:0 2px #6a3a1a;box-shadow:0 4px 0 #814b25}.complete-card h2{margin:12px 0 3px;font:900 23px Georgia,serif}.complete-subtitle{margin:0;color:#865d37;font-size:11px}.complete-stars{margin:6px 0 5px;color:#e5a91d;text-shadow:0 2px #a66a16;font-size:42px;letter-spacing:7px}.complete-stars .dim{opacity:.24}.complete-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.complete-stats div{padding:8px 4px;border-radius:11px;background:#fff1d1;border:1px solid #e4bd7e}.complete-rating{margin:5px 0 12px;font:italic 14px Georgia,serif;color:#7d542e}.complete-card .menu-primary{min-height:52px}.complete-secondary{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.complete-secondary button{min-height:41px;border:1px solid #d4aa70;border-radius:11px;background:#fff3d7;color:#80522d;font-size:11px;font-weight:900}.complete-secondary button:active{background:#ffe2a6}
+.howto-screen{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px));}.howto-list{width:min(100%,440px);display:grid;gap:10px;flex:1;align-content:center}.howto-list article{display:flex;align-items:center;gap:13px;padding:13px;border-radius:16px;border:1px solid #e0b77d;background:#fff4dd;box-shadow:0 3px 0 #d1a36b;text-align:left}.howto-list article>span{font-size:30px;width:44px;text-align:center}.howto-list b{font:900 16px Georgia,serif}.howto-list p{margin:3px 0 0;color:#80542e;font-size:12px;line-height:1.35}.howto-screen>.menu-primary{width:min(100%,440px);margin-top:14px}
+.credits-screen,.pause-screen{background:#4b2b1bd9;backdrop-filter:blur(5px)}.credits-card,.pause-card{width:min(100%,350px);padding:24px 22px 20px;border:5px solid #a8622c;border-radius:25px;background:linear-gradient(#fff8e9,#ffe3b7);box-shadow:0 7px 0 #603519;text-align:center}.credits-icon,.pause-fruit{font-size:55px}.credits-card>small,.pause-card>small{font-size:9px;letter-spacing:.18em;color:#a06a38;font-weight:1000}.credits-card h2,.pause-card h2{font:900 24px Georgia,serif;margin:7px 0}.credits-card p{font-size:13px;color:#82552f;line-height:1.5}.credits-note{font-size:10px!important}.credits-card .menu-primary,.pause-card .menu-primary,.pause-card .menu-secondary{margin-top:10px}.pause-card .text-button{margin-top:8px}
+#audio-panel{z-index:170}body:not(.playing).menu-settings-open main{display:block!important}body.menu-settings-open nav#game-nav{visibility:hidden}.app-screen button:focus-visible,#game-menu:focus-visible{outline:3px solid #4e982a;outline-offset:3px}
+@media(max-height:690px){.menu-screen{padding-top:calc(66px + env(safe-area-inset-top,0px))}.menu-mascots{height:clamp(100px,19vh,135px)}.menu-actions{gap:8px;padding:8px 0}.menu-primary,.menu-secondary{min-height:48px}.intro-card{padding-top:10px;padding-bottom:10px}.intro-fruit-row{height:72px}.intro-fruit-row img{height:88px}.complete-card{padding-top:9px;padding-bottom:9px}.complete-mascots{height:77px}.complete-mascots img{height:95px}.complete-stars{font-size:34px;margin:2px 0}}
+@media(max-width:360px){.level-grid{gap:7px}.level-button{border-radius:12px}.map-summary{font-size:10px;padding:8px}.complete-card{padding-left:12px;padding-right:12px}.menu-tagline{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.brand-fruits img,.menu-mascots img,.loading-fruit,.complete-confetti{animation:none!important}}
+
+
+body.reduced-effects *,body.reduced-effects *::before,body.reduced-effects *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#game-menu{touch-action:manipulation}
+@media(max-height:610px){.menu-screen{padding-top:calc(53px + env(safe-area-inset-top,0px));padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}.menu-topline{font-size:8px}.menu-topline .round-icon{width:35px;height:35px}.menu-mascots{height:82px}.menu-mascots img{width:clamp(78px,25vw,104px)}.menu-title-plaque{padding:5px 18px 4px;border-width:3px}.menu-title-plaque h1{font-size:2.05rem}.menu-title-plaque span{font-size:13px}.menu-title-plaque small{font-size:7px;margin-top:4px}.menu-tagline{margin:6px 0 0;font-size:11px}.menu-actions{gap:6px;padding:6px 0 4px}.menu-primary,.menu-secondary{min-height:43px;padding:8px 13px;font-size:14px;border-radius:13px}.menu-daily{min-height:39px;padding:6px 12px;font-size:12px}.menu-daily small{font-size:7px;margin-top:1px}.menu-mini-row button{min-height:36px;font-size:11px}.menu-footer{font-size:7px}}
+@media(max-width:360px){.brand-plaque{padding-left:19px;padding-right:19px}.brand-plaque strong{font-size:2.65rem}.intro-card{padding-left:13px;padding-right:13px}.screen-heading h2{font-size:22px}}
+
+/* ===== Visual correction pass: cleaner mobile board, bright controls, polished map and recycler ===== */
+:root{--ink:#4a2b18;--bg:#fff0d2}
+body{font-family:'Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif;background:#fff0d2;}
+button{font-family:'Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif;font-weight:900;}
+.menu-topline .menu-progress-chip{font-size:27px;filter:drop-shadow(0 3px 2px #70391f44)}
+.menu-title-plaque{padding:12px 26px;border-radius:22px}
+.menu-title-plaque>span{font-size:23px}
+.menu-title-plaque small,.menu-tagline{display:none!important}
+.menu-footer{justify-content:center;font-size:10px;letter-spacing:.04em}
+.menu-footer span:first-child{display:none}
+.round-icon{font-size:22px;border:2px solid #bd7b31;background:linear-gradient(145deg,#fff1b8,#ffc34d 55%,#e98d31);color:#653414;}
+.menu-primary,.menu-secondary,.menu-daily{font-family:'Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:0}
+.menu-primary{background:linear-gradient(180deg,#d4f68d 0%,#92df4d 55%,#5fb832 100%);border:2px solid #4b9127;box-shadow:0 5px 0 #397b21,inset 0 2px 0 #ffffffbb,0 8px 14px #5e9d3d33;color:#28501b}
+.menu-secondary{background:linear-gradient(180deg,#a9e7ff,#54bde9 70%,#2d93ce);border:2px solid #257eb6;box-shadow:0 4px 0 #206c9b,inset 0 1px 0 #fff9;color:#154b70}
+.menu-daily{background:linear-gradient(180deg,#ffe99b,#ffbd47 70%,#ef8e2c);border:2px solid #d47a25;box-shadow:0 4px 0 #a95b1c,inset 0 1px 0 #fff9;color:#693410}
+.menu-mini-row button{background:linear-gradient(180deg,#ffd6ef,#f49acb);border:2px solid #d76aa4;color:#6b2750;box-shadow:0 3px 0 #a8467e}
+/* Game takes the actual phone viewport. No page-level scroll; the whole board and tray stay visible. */
+body.playing{height:100svh;min-height:100svh;max-height:100svh;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none;}
+#game-header{flex:0 0 48px;height:48px;min-height:48px;border-radius:0 0 19px 19px;}
+#game-header h1{font-size:1.35rem;padding:3px 18px}
+body.playing main{position:relative;flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:hidden;width:min(100%,500px);margin:0 auto;padding:4px 8px calc(68px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:0;}
+.status-row{flex:0 0 auto;min-height:34px;max-height:40px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;}
+#msg{max-width:100%;margin:2px 0;padding:5px 7px;font-size:clamp(.66rem,2.5vw,.8rem);line-height:1.15;text-align:left;}
+#audio-settings,#help{min-height:34px;padding:5px 8px;border-radius:12px;background:linear-gradient(#fff8de,#f5cc7c);border:1px solid #d4a05c;box-shadow:0 2px 0 #b27b37;font-size:clamp(.62rem,2.2vw,.72rem);}
+.hint-guide{flex:0 0 auto;width:100%;max-width:480px;margin:3px auto 4px;padding:7px 9px;border:2px solid #efa930;border-radius:13px;background:linear-gradient(180deg,#fff9df,#ffe5a1);box-shadow:0 3px 0 #c17e24;}
+.hint-guide-icon{width:34px;height:34px;flex-basis:34px;background:linear-gradient(#fff0a4,#ffbd45);font-size:21px;}
+.hint-guide-copy strong{font-size:.73rem;}
+.hint-guide-copy small{font-size:.69rem;line-height:1.2;}
+#board{flex:0 0 auto;align-self:center;margin:3px auto 5px;border-width:clamp(8px,2.7vw,12px);border-radius:15px;box-shadow:0 5px 0 #75401e,0 8px 14px #3d1b0d30,inset 0 0 0 2px #0004;}
+#board>.cell{border-radius:5px;background:linear-gradient(145deg,#fff0c9,#f0cf93);border:1.5px solid #d8ae70;}
+#board>.cell.pre{background:linear-gradient(145deg,#d8f6a3,#9edb5b);border-color:#4caa43}
+#board>.cell.pre.bad{background:linear-gradient(145deg,#ffc3a9,#ee7e6d);border-color:#c4453c}
+/* Tray is a compact wrapped shelf, not a sideways scrollbar. */
+#tray{flex:1 1 auto;min-height:0;max-height:none;width:100%;display:grid;grid-template-columns:repeat(var(--tray-columns,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px 3px;align-content:space-evenly;justify-items:center;align-items:center;overflow:visible;padding:4px 2px 5px;border:2px solid #e5b76f;border-radius:16px;background:linear-gradient(180deg,#fff3d5,#f5d6a5);box-shadow:inset 0 2px 4px #9f662433,0 3px 0 #c39156;}
+#tray .piece{justify-self:center;align-self:center;max-width:100%;filter:drop-shadow(0 3px 2px #4b2b1844);}
+#tray .tile{touch-action:none;}
+#tray .character-art{left:-45%;top:-45%;width:190%;height:190%;}
+#game-nav{z-index:30;min-height:64px;height:calc(64px + env(safe-area-inset-bottom,0px));padding:6px 7px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center;gap:5px;border-radius:19px 19px 0 0;background:linear-gradient(180deg,#a85f2b,#70401f 80%);box-shadow:0 -4px 14px #4a230f44,inset 0 1px 0 #e9ba7d;}
+#game-nav button{flex:1 1 0;max-width:none;min-width:0;height:51px;min-height:51px;padding:3px 2px;border:2px solid #d58b34;border-radius:13px;background:linear-gradient(180deg,#fff0a6 0%,#ffc34e 65%,#f19b32 100%);box-shadow:0 3px 0 #9a581e,inset 0 1px 0 #fff9;color:#67350f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:clamp(.61rem,2.35vw,.75rem);line-height:1.05;}
+#game-nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #9a581e}
+#game-nav button:disabled{opacity:.42;filter:grayscale(.2)}
+#game-nav .nav-emoji{display:block;font-size:clamp(20px,6.2vw,26px);line-height:1.05;filter:drop-shadow(0 1px 0 #fff9);}
+#game-nav b{font-size:clamp(9px,2.5vw,11px);}
+#cut{background:linear-gradient(180deg,#ffc5a5,#ff805c 68%,#e84d3d)!important;border-color:#c94231!important;color:#6f1d13!important;}
+#hint{background:linear-gradient(180deg,#fff1a7,#ffca46 68%,#f4a62c)!important;}
+#undo{background:linear-gradient(180deg,#c5ebff,#79caff 68%,#3c9fe5)!important;border-color:#287cb9!important;}
+#reset{background:linear-gradient(180deg,#e4d6ff,#b69bf3 68%,#8d6edb)!important;border-color:#7050bd!important;}
+#sound{background:linear-gradient(180deg,#d8f5a4,#9bdc5a 68%,#6db53d)!important;border-color:#4a8f2d!important;}
+#left{top:-5px;right:-3px;min-width:19px;line-height:19px;font-size:10px;background:#d93d35;color:white;border:1px solid #fff;}
+.go{position:fixed;z-index:35;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(78vw,300px);min-height:56px;border:3px solid #4c902d;border-radius:18px;background:linear-gradient(180deg,#d9f99c,#8ad34d 62%,#56a832);color:#244d19;font-size:17px;box-shadow:0 5px 0 #397b21,inset 0 2px 0 #fff9,0 8px 17px #315b2544;animation:nextSoftPulse 2.4s ease-in-out infinite;transform:translateX(-50%);}
+.go:active{transform:translateX(-50%);filter:brightness(.97);}
+@keyframes nextSoftPulse{0%,100%{filter:brightness(1);box-shadow:0 5px 0 #397b21,inset 0 2px 0 #fff9,0 8px 17px #315b2544}50%{filter:brightness(1.05);box-shadow:0 5px 0 #397b21,inset 0 2px 0 #fff9,0 10px 21px #6cb74766}}
+/* A real kitchen knife moves along the seam. The cut face is flat, sharp and square. */
+.cut-surface{border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px #ffffff55!important;background:linear-gradient(90deg,var(--juice-dark,#7b1d24),var(--cut-flesh,#ffd59a) 28%,#fff0c8 48%,var(--juice-color,#ed751e) 74%,var(--juice-dark,#7b1d24))!important;}
+.cut-surface.cut-l,.cut-surface.cut-r{width:4px!important;top:0!important;height:100%!important;}
+.cut-surface.cut-t,.cut-surface.cut-b{height:4px!important;left:0!important;width:100%!important;}
+.tile.has-cut-l,.tile.has-cut-r,.tile.has-cut-t,.tile.has-cut-b{border-radius:2px!important;}
+.tile.has-cut-l .cut-surface,.tile.has-cut-r .cut-surface,.tile.has-cut-t .cut-surface,.tile.has-cut-b .cut-surface{filter:saturate(1.08)}
+.slice-mark{position:fixed;z-index:45;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 15%,var(--juice-color) 50%,#fff 85%,transparent);box-shadow:0 0 5px #fff,0 0 9px var(--juice-color);}
+.slice-mark.vertical{width:3px;transform-origin:top;animation:cutMarkV .42s ease-out forwards}
+.slice-mark.horizontal{height:3px;transform-origin:left;animation:cutMarkH .42s ease-out forwards}
+@keyframes cutMarkV{0%{transform:scaleY(0);opacity:0}25%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes cutMarkH{0%{transform:scaleX(0);opacity:0}25%{opacity:1}100%{transform:scaleX(1);opacity:0}}
+.slice-knife{position:fixed;z-index:48;width:82px;height:30px;pointer-events:none;filter:drop-shadow(0 4px 3px #32190f88);}
+.slice-knife svg{display:block;width:100%;height:100%;overflow:visible}
+.cut-juice-particle{position:fixed;z-index:47;width:6px;height:8px;pointer-events:none;border-radius:60% 45% 60% 40%;background:radial-gradient(circle at 30% 22%,#fff 0 10%,var(--juice-light) 18%,var(--juice-color) 70%);box-shadow:0 1px 2px #40150966;}
+.cutting .tile.r,.cutting .tile.b{filter:brightness(1.05);}
+.cutting .tile.r{border-right:3px dashed #fff6a6!important;box-shadow:inset -1px 0 #e47b29,0 0 5px #ffc43b;}
+.cutting .tile.b{border-bottom:3px dashed #fff6a6!important;box-shadow:inset 0 -1px #e47b29,0 0 5px #ffc43b;}
+.hint-pointer{z-index:50;}
+.hint-pointer span{font-size:10px;background:#fff4ba;border-color:#df9d24;color:#6e3916;}
+.hint-undo{outline:3px solid #fff!important;outline-offset:2px;animation:undoNudge .55s ease-in-out infinite alternate;}
+@keyframes undoNudge{to{filter:brightness(1.16);box-shadow:0 4px 0 #287cb9,0 0 0 5px #ffd34a88}}
+/* 3D-look garden recycler: deep body, metal/wood rim, hinged domed lid. */
+#bin{right:clamp(8px,3vw,18px);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:clamp(112px,32vw,146px);height:clamp(132px,39vw,174px);transform:translateY(12px) scale(.94);filter:drop-shadow(0 10px 8px #1b302444);}
+#bin.ready{transform:translateY(0) scale(1)}
+.bin-mouth{left:10%;right:10%;top:13%;height:19%;border:5px solid #d9edac;background:radial-gradient(ellipse,#111d19 0 48%,#24563e 54% 68%,#b6d47f 74%);box-shadow:inset 0 5px 8px #050f0b,0 3px 4px #081d14aa;}
+.bin-body{left:0;top:14%;width:100%;height:86%;overflow:visible;}
+.bin-lid{left:-7%;top:-2%;width:114%;height:40%;transform-origin:87% 78%;filter:drop-shadow(0 4px 3px #19362999);}
+#bin.open .bin-lid{transform:rotate(-78deg) translate(-7px,-3px)}
+#bin.open .bin-mouth{box-shadow:inset 0 5px 10px #020907,0 0 0 3px #e5f5b5,0 0 16px #a6d875;}
+.bin-label{font-size:17px;bottom:16%;left:0;right:0;color:#eaf7cf;text-shadow:0 2px 2px #153a2d;}
+#bin.shake{animation:binShake .45s ease-in-out;}
+/* Level map: winding candy-world trail with raised, colourful level buttons. */
+.map-screen{position:relative;isolation:isolate;background:linear-gradient(180deg,#70d4f4 0%,#b1e9f7 22%,#9ddc80 47%,#62b95c 100%);}
+.map-screen::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 10% 20%,#fff8 0 8%,transparent 22%),radial-gradient(ellipse at 82% 11%,#fff7 0 7%,transparent 21%),radial-gradient(ellipse at 18% 70%,#e6f69b 0 7%,transparent 17%),radial-gradient(ellipse at 88% 57%,#d3ef93 0 8%,transparent 19%),radial-gradient(ellipse at 50% 100%,#2e8f46 0 12%,transparent 30%);pointer-events:none;}
+.map-screen::after{content:"";position:absolute;z-index:-1;left:-12%;right:-12%;bottom:-5%;height:32%;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 5%,#a7df66 0 35%,#4b9c4a 75%);box-shadow:0 -16px 22px #398f5144;pointer-events:none;}
+.map-screen .screen-heading h2{color:#315c35;text-shadow:0 2px #efffce;}
+.map-screen .back-button{border:2px solid #438a48;background:linear-gradient(#eaffbe,#8fd65a);color:#285e35;box-shadow:0 4px 0 #47833c;}
+.map-summary{background:linear-gradient(180deg,#fff9d8,#f4d78e);border:2px solid #b78a46;box-shadow:0 4px 0 #8d6236;color:#6e4927;}
+.level-grid{position:relative;display:block;flex:0 1 auto;min-height:280px;height:68svh;max-height:720px;width:min(100%,480px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border:4px solid #5b9f54;border-radius:26px;background:linear-gradient(180deg,#86d66b 0%,#a6e078 38%,#70c45f 70%,#4fa655 100%);box-shadow:inset 0 4px 12px #ffffff88,0 7px 0 #367c43,0 14px 20px #245c3344;padding:0;scrollbar-width:thin;scrollbar-color:#e2cc73 #5b9f54;}
+.map-world{position:relative;width:100%;min-height:100%;}
+.level-grid::before{display:none!important;}
+.map-world::before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(ellipse at 14% 12%,#e1f6ad 0 4%,transparent 17%),radial-gradient(ellipse at 84% 27%,#d6f0a2 0 5%,transparent 18%),radial-gradient(ellipse at 20% 58%,#c9eb8b 0 4%,transparent 16%),radial-gradient(ellipse at 78% 78%,#d5f0a0 0 5%,transparent 18%),radial-gradient(ellipse at 52% 93%,#d2ed8a 0 7%,transparent 20%);}
+.map-winding-path{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 1px #4a733d66);}
+.map-world>.level-button{z-index:2;}
+.level-button{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;aspect-ratio:1;border:3px solid #fff0b2;border-radius:50%;background:radial-gradient(circle at 30% 18%,#ffffffdd 0 7%,#ffffff33 20%,transparent 34%),linear-gradient(145deg,#ffdf65 0%,#f7a92e 56%,#d9751d 100%);box-shadow:0 6px 0 #9c531d,0 9px 12px #255b344d,inset 0 2px 0 #fff9,inset 0 -5px 7px #93450b55;color:#fff9d9;font:1000 19px 'Trebuchet MS',system-ui,sans-serif;text-shadow:0 2px 2px #864212;}
+.level-button:nth-of-type(5n+2){background:radial-gradient(circle at 30% 18%,#fff 0 7%,#ffffff33 20%,transparent 34%),linear-gradient(145deg,#8de5ff,#28a9e2 60%,#1376bb);box-shadow:0 6px 0 #155c91,0 9px 12px #255b344d,inset 0 2px 0 #fff9,inset 0 -5px 7px #104d8055;}
+.level-button:nth-of-type(5n+3){background:radial-gradient(circle at 30% 18%,#fff 0 7%,#ffffff33 20%,transparent 34%),linear-gradient(145deg,#d7a2ff,#9a62df 60%,#6334af);box-shadow:0 6px 0 #542e96,0 9px 12px #255b344d,inset 0 2px 0 #fff9,inset 0 -5px 7px #4b267855;}
+.level-button:nth-of-type(5n+4){background:radial-gradient(circle at 30% 18%,#fff 0 7%,#ffffff33 20%,transparent 34%),linear-gradient(145deg,#ffb7ce,#ef639a 60%,#c43e78);box-shadow:0 6px 0 #9a315b,0 9px 12px #255b344d,inset 0 2px 0 #fff9,inset 0 -5px 7px #84274f55;}
+.level-button:nth-of-type(5n+5){background:radial-gradient(circle at 30% 18%,#fff 0 7%,#ffffff33 20%,transparent 34%),linear-gradient(145deg,#b8ef77,#68bd43 60%,#3f8f30);box-shadow:0 6px 0 #36752a,0 9px 12px #255b344d,inset 0 2px 0 #fff9,inset 0 -5px 7px #2b692855;}
+.level-button .level-number{font-size:20px;line-height:1;}
+.level-button.locked{background:linear-gradient(145deg,#c7d1d4,#8a9ca4 70%,#64757e)!important;box-shadow:0 5px 0 #53636a,0 8px 9px #214a3344,inset 0 2px #fff8!important;opacity:.85;filter:none;color:#f4fbff;}
+.level-button.completed{border-color:#fff2a5;background:radial-gradient(circle at 30% 18%,#fff 0 7%,transparent 34%),linear-gradient(145deg,#fff08a,#ffbd36 60%,#db8122)!important;box-shadow:0 6px 0 #a45a1f,0 9px 12px #255b344d,inset 0 2px #fff9!important;}
+.level-button.current{outline:4px solid #fff8aa;outline-offset:3px;animation:currentLevelGlow 1.3s ease-in-out infinite alternate;}
+@keyframes currentLevelGlow{to{filter:brightness(1.17);box-shadow:0 6px 0 #39752b,0 0 0 7px #fff7,0 0 18px #fff8;}}
+.level-button .milestone-fruit{position:absolute;right:-7px;top:-11px;font-style:normal;font-size:21px;filter:drop-shadow(0 2px 1px #304e2d88);}
+.level-button .level-star{position:absolute;left:0;right:0;bottom:-12px;font-size:10px;letter-spacing:0;color:#ffdf45;text-shadow:0 2px 2px #704019;}
+.map-legend{color:#315f35;background:#e8f6c2;border:2px solid #8eb95a;border-radius:12px;margin-top:7px;}
+/* More child-friendly, less text-heavy completion card. */
+.complete-screen{background:radial-gradient(ellipse at 50% 12%,#fff9d5,#f8d47d 58%,#e99b5c 100%);}
+.complete-card{border:5px solid #c27a32;border-radius:30px;background:linear-gradient(180deg,#fffbe7 0%,#ffebbd 72%,#ffd77f 100%);box-shadow:0 8px 0 #8d4d24,0 18px 30px #6e3d2244,inset 0 2px 0 #fff;}
+.complete-ribbon{background:linear-gradient(180deg,#ffdf76,#f4a72d 65%,#d9771b);border-color:#9b591f;font-family:'Trebuchet MS',system-ui,sans-serif;}
+.complete-card h2{font-family:'Trebuchet MS',system-ui,sans-serif;font-size:clamp(24px,7vw,30px);color:#713a1b;}
+.complete-stars{font-size:clamp(42px,13vw,54px);letter-spacing:5px;margin:8px 0;color:#ffbb27;text-shadow:0 3px 0 #b96b1b,0 5px 10px #70421b55;}
+.complete-stats div{background:linear-gradient(#fff9e3,#ffe2a7);border:2px solid #e2b56e;}
+.complete-card .menu-primary{min-height:58px;font-size:18px;border-radius:18px;}
+.complete-secondary button{font-size:12px;background:linear-gradient(#fff5d9,#f4c879);border:2px solid #d5a45d;box-shadow:0 3px 0 #a56c32;}
+/* The gameplay tray and map adapt to small phones without a page scrollbar. */
+@media(max-width:700px){#tray{flex-wrap:initial;overflow:visible;max-height:none;min-height:0;scrollbar-width:none;touch-action:pan-y;}#tray::after{display:none;}}
+@media(max-width:360px){
+  body.playing main{padding-left:5px;padding-right:5px;}
+  #game-nav{gap:3px;padding-left:4px;padding-right:4px;}
+  #game-nav button{border-radius:11px;}
+  #game-nav .nav-emoji{font-size:19px;}
+  #msg{font-size:.62rem;padding:4px 5px;}
+  #audio-settings,#help{font-size:.59rem;padding:4px 5px;}
+  .level-button{border-width:2px;}
+}
+@media(max-height:620px){#game-header{flex-basis:42px;height:42px;min-height:42px;}body.playing main{padding-bottom:calc(63px + env(safe-area-inset-bottom,0px));}#game-nav{min-height:58px;height:calc(58px + env(safe-area-inset-bottom,0px));}#game-nav button{height:46px;min-height:46px;}}
+@media(prefers-reduced-motion:reduce){.level-button.current,.go,.hint-undo{animation:none!important}}
+
+
+/* FINAL POLISH: cleaner fruit-game typography, sharp cut faces, no jumping buttons. */
+.scissors-cursor{position:fixed;z-index:60;width:54px;height:20px;pointer-events:none;filter:drop-shadow(0 3px 2px #35201499);transform-origin:8% 50%;animation:knifeReady .65s ease-in-out infinite alternate;}
+.scissors-cursor svg{display:block;width:100%;height:100%;}
+@keyframes knifeReady{to{transform:rotate(-8deg) translateY(-2px);filter:drop-shadow(0 4px 3px #352014bb) brightness(1.08)}}
+.brand-plaque strong,.menu-title-plaque h1,.intro-card h2,.loading-card h2,.complete-card h2{font-family:'Trebuchet MS',Arial,sans-serif;}
+.brand-plaque small{display:none!important;}
+.brand-leaves{font-size:24px;line-height:1.1;}
+.go{animation:nextSoftPulse 2.4s ease-in-out infinite!important;transform:translateX(-50%)!important;}
+.go:active{transform:translateX(-50%)!important;}
+#msg{font-size:clamp(.7rem,2.6vw,.83rem);}
+@media(max-width:360px){#msg{font-size:.69rem!important;}#audio-settings,#help{font-size:.64rem!important;}}
+/* Crisp cross-section: a flat cut edge, never a rounded drip tube. */
+.cut-surface{border:0!important;border-radius:0!important;width:3px!important;height:100%!important;top:0!important;overflow:hidden;background:linear-gradient(90deg,var(--juice-dark,#76202a),var(--cut-flesh,#ffc5a2) 32%,#fff2d9 50%,var(--juice-color,#ef6d24) 72%,var(--juice-dark,#76202a))!important;box-shadow:inset 0 0 0 .5px #fff7!important;}
+.cut-surface.cut-l{left:-1px!important;right:auto!important;}
+.cut-surface.cut-r{right:-1px!important;left:auto!important;}
+.cut-surface.cut-t,.cut-surface.cut-b{height:3px!important;width:100%!important;left:0!important;}
+.cut-surface.cut-t{top:-1px!important;bottom:auto!important;}
+.cut-surface.cut-b{bottom:-1px!important;top:auto!important;}
+/* Restore the juice drip on exposed cut edges. Droplets fall from the flat cross-section,
+   using the current fruit's CSS juice variables; they are not a rounded tube or a blade effect. */
+.juice-drip{display:block!important;position:absolute!important;z-index:28!important;pointer-events:none!important;width:7px!important;height:10px!important;border:1px solid #ffffff70!important;border-radius:58% 42% 62% 48%!important;background:radial-gradient(circle at 28% 18%,#fff 0 10%,var(--juice-light,#ffd5a0) 18%,var(--juice-color,#f38a27) 62%,var(--juice-dark,#8f201d) 100%)!important;box-shadow:0 1px 3px #35100b55!important;filter:drop-shadow(0 1px 1px #35100b66)!important;animation:juiceDrip 1.2s ease-in infinite!important;}
+.juice-drip.cut-l{left:-3px!important;right:auto!important;top:54%!important;bottom:auto!important;}
+.juice-drip.cut-r{right:-3px!important;left:auto!important;top:50%!important;bottom:auto!important;}
+.juice-drip.cut-t{left:63%!important;top:-3px!important;bottom:auto!important;}
+.juice-drip.cut-b{left:35%!important;bottom:-3px!important;top:auto!important;}
+@keyframes juiceDrip{0%{transform:translate(0,-2px) scale(.35);opacity:0}18%{transform:translate(0,0) scale(1);opacity:1}68%{transform:translate(2px,12px) scale(.9);opacity:.95}100%{transform:translate(3px,22px) scale(.48);opacity:0}}
+@media(prefers-reduced-motion:reduce){.juice-drip{animation:none!important;opacity:.85!important;}}
+/* Candy-world map: soft islands, candy groves and glossy level nodes. */
+.map-world{background:radial-gradient(ellipse at 17% 5%,#f9edb3 0 4%,transparent 15%),radial-gradient(ellipse at 82% 15%,#f9e5a2 0 4%,transparent 15%),radial-gradient(ellipse at 19% 35%,#8ed8ec 0 3%,transparent 11%),radial-gradient(ellipse at 80% 49%,#9fdbef 0 4%,transparent 12%),radial-gradient(ellipse at 22% 70%,#f8e8a0 0 4%,transparent 13%),radial-gradient(ellipse at 79% 88%,#f9e8a2 0 4%,transparent 13%),linear-gradient(180deg,#8ee0f1 0%,#a8e58e 34%,#79ca68 68%,#55ac60 100%);}
+.map-world::before{background:radial-gradient(ellipse at 12% 7%,#fff9 0 5%,transparent 14%),radial-gradient(ellipse at 88% 17%,#fff8 0 5%,transparent 14%),radial-gradient(ellipse at 15% 42%,#d8f3a5 0 5%,transparent 14%),radial-gradient(ellipse at 85% 60%,#dcf4a4 0 5%,transparent 14%),radial-gradient(ellipse at 14% 82%,#eaf3a1 0 5%,transparent 14%),radial-gradient(ellipse at 88% 97%,#d2ed94 0 5%,transparent 14%);}
+.map-landmark{position:absolute;z-index:0;width:36px;height:36px;display:grid;place-items:center;border:2px solid #fff2b7;border-radius:50%;background:radial-gradient(circle at 30% 22%,#fff 0 8%,#ffffff55 22%,transparent 35%),linear-gradient(145deg,#fff0ae,#f4b84e);box-shadow:0 4px 0 #8d633a,0 6px 10px #315c3455,inset 0 2px 0 #fff9;font-size:23px;filter:drop-shadow(0 2px 1px #385b2f55);pointer-events:none;transform:translate(-50%,-50%);}
+.map-winding-path{filter:drop-shadow(0 4px 1px #326a3e88) drop-shadow(0 0 3px #fff7);}
+.level-button{border-width:3px;border-color:#fff5c5;box-shadow:0 7px 0 #87501f,0 10px 14px #214e334d,inset 0 3px 0 #fff,inset 0 -6px 8px #73391666;}
+.level-button::before{content:"";position:absolute;left:14%;top:10%;width:24%;height:13%;border-radius:50%;background:#fff9;filter:blur(2px);pointer-events:none;}
+.level-button.current{outline-color:#fff4a0;box-shadow:0 7px 0 #477b2d,0 0 0 7px #fff6,0 0 22px #fff9,inset 0 3px 0 #fff;}
+/* Bigger celebratory finish, with animated confetti and popping fruit friends. */
+.complete-screen{background:radial-gradient(ellipse at 50% 0%,#fffde2 0%,#ffe99d 34%,#ffb86f 72%,#ed8d59 100%);}
+.complete-screen::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 18%,#ff6c6c 0 5px,transparent 6px),radial-gradient(circle at 88% 22%,#55c8ff 0 6px,transparent 7px),radial-gradient(circle at 13% 77%,#9bdc54 0 5px,transparent 6px),radial-gradient(circle at 91% 76%,#bb8aff 0 6px,transparent 7px),radial-gradient(circle at 50% 7%,#ffd63f 0 8px,transparent 9px);background-size:100% 100%;animation:partySparkle 2.6s ease-in-out infinite alternate;}
+@keyframes partySparkle{to{filter:hue-rotate(24deg) brightness(1.07);opacity:.72}}
+.complete-confetti{z-index:1;font-size:clamp(32px,9vw,48px);letter-spacing:7px;text-shadow:0 4px 5px #99501b55;animation:partyBounce 1.25s ease-in-out infinite alternate;}
+@keyframes partyBounce{to{transform:translateY(-8px) rotate(-2deg);filter:brightness(1.1)}}
+.complete-mascots img{animation:menuFruitBob .85s ease-in-out infinite alternate;}
+.complete-mascots img:nth-child(2){animation-delay:.25s;}
+.complete-stars span{display:inline-block;animation:starPop .7s cubic-bezier(.2,.8,.3,1.4) both;}
+.complete-stars span:nth-child(2){animation-delay:.12s}.complete-stars span:nth-child(3){animation-delay:.24s}
+@keyframes starPop{from{transform:translateY(15px) scale(.45) rotate(-25deg);opacity:0}to{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+.complete-card{position:relative;z-index:2;border-width:6px;box-shadow:0 9px 0 #874a24,0 20px 35px #693b2855,inset 0 2px 0 #fff;}
+.complete-ribbon{font-size:clamp(20px,5.5vw,25px);text-shadow:0 2px 0 #98521b,0 3px 4px #6f3c1b66;}
+/* The hint card is action-first and compact; the highlighted piece does the explaining. */
+.hint-guide{padding:6px 8px;}
+.hint-guide-copy strong{font-size:.78rem;letter-spacing:.02em;}
+.hint-guide-copy small{font-size:.72rem;line-height:1.18;}
+
+
+/* FINAL MOBILE + VISUAL POLISH */
+.map-island{position:absolute;z-index:0;transform:translate(-50%,-50%);border:3px solid #fff2bd;border-radius:48% 52% 44% 56%;background:radial-gradient(ellipse at 30% 22%,#ffffffaa 0 6%,transparent 22%),linear-gradient(180deg,#a8e77a 0%,#73c957 60%,#3f9e50 100%);box-shadow:0 8px 0 #3f8d48,0 12px 18px #245c3455,inset 0 3px 0 #fff9;opacity:.92;pointer-events:none;}
+.map-island::before{content:"";position:absolute;left:15%;top:18%;width:28%;height:20%;border-radius:50%;background:#e1f5a3;box-shadow:28px 13px 0 #8acb5a,52px -2px 0 #c1e98a;opacity:.85;}
+.map-island.peach{background:radial-gradient(ellipse at 30% 22%,#ffffffaa 0 6%,transparent 22%),linear-gradient(180deg,#ffe7a2 0%,#f8bb68 58%,#db8846 100%);box-shadow:0 8px 0 #b86f3e,0 12px 18px #84512e55,inset 0 3px 0 #fff9;}
+.map-island.peach::before{background:#fff0bd;box-shadow:28px 13px 0 #f4c978,52px -2px 0 #ffdca0;}
+.map-island.lime{background:radial-gradient(ellipse at 30% 22%,#ffffffaa 0 6%,transparent 22%),linear-gradient(180deg,#e3f69c 0%,#a9dc5f 58%,#69b64b 100%);box-shadow:0 8px 0 #4b963b,0 12px 18px #245c3455,inset 0 3px 0 #fff9;}
+.map-island.lime::before{background:#f6ffd0;box-shadow:28px 13px 0 #c3e67a,52px -2px 0 #e5f7a9;}
+.map-winding-path{z-index:1!important;}
+.map-landmark{z-index:1!important;}
+
+#tray{display:grid!important;grid-template-columns:repeat(var(--tray-columns,5),minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;flex-wrap:initial!important;touch-action:none!important;scrollbar-width:none!important;gap:4px 2px!important;padding:4px 2px!important;}
+#tray::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
+#tray::after{display:none!important;content:none!important;}
+#tray .piece{min-width:0;min-height:0;max-width:100%;max-height:100%;}
+#tray .tile{max-width:100%;max-height:100%;}
+@media(max-width:430px){
+  body.playing main{padding-left:5px;padding-right:5px;}
+  .status-row{gap:4px;}
+  #msg{font-size:clamp(10px,2.8vw,12px);}
+  #audio-settings,#help{padding-left:6px;padding-right:6px;min-height:36px;}
+  #board{margin-top:2px!important;margin-bottom:4px!important;}
+}
+@media(max-height:620px){
+  #game-header{flex-basis:42px;height:42px;min-height:42px;}
+  .status-row{min-height:32px;max-height:36px;}
+  #game-nav{min-height:56px;height:calc(56px + env(safe-area-inset-bottom,0px));}
+  #game-nav button{height:46px;min-height:46px;}
+  .hint-guide{margin-top:2px;margin-bottom:2px;padding:4px 7px;}
+}
+/* Cut edge remains a flat cross-section; only the actual fruit outline may be rounded. */
+.tile.has-cut-l,.tile.has-cut-r,.tile.has-cut-t,.tile.has-cut-b{border-radius:0!important;}
+.cut-surface{border-radius:0!important;overflow:hidden!important;}
+.cut-surface.cut-l,.cut-surface.cut-r{width:3px!important;height:100%!important;top:0!important;}
+.cut-surface.cut-t,.cut-surface.cut-b{height:3px!important;width:100%!important;left:0!important;}
+.slice-mark{z-index:70!important;height:3px!important;width:3px!important;box-shadow:0 0 7px #fff,0 0 15px var(--juice-color)!important;}
+.slice-knife{z-index:72!important;filter:drop-shadow(0 3px 2px #29160fbb) drop-shadow(0 0 3px #ffffffaa)!important;}
+.scissors-cursor{width:70px!important;height:26px!important;z-index:75!important;filter:drop-shadow(0 4px 3px #29160fbb)!important;}
+.hint-pointer{z-index:76!important;gap:1px!important;}
+.hint-pointer span{font-size:10px!important;padding:4px 8px!important;background:linear-gradient(#fff8bd,#ffd76e)!important;border:2px solid #e38c22!important;}
+.hint-pointer b{font-size:31px!important;line-height:1!important;filter:drop-shadow(0 2px 1px #fff)!important;}
+.hint-pointer i{font-style:normal;font-size:17px;line-height:.8;color:#c34b20;text-shadow:0 1px #fff;}
+.piece.hint-blocker{outline:4px solid #ef584d;outline-offset:3px;border-radius:10px;filter:drop-shadow(0 0 7px #ef584d)!important;animation:blockerPulse .55s ease-in-out infinite alternate!important;}
+@keyframes blockerPulse{to{filter:brightness(1.12) drop-shadow(0 0 11px #ef584d)!important;}}
+/* Bright, dimensional recycling bin: teal enamel body, golden hinged cap, metal rim. */
+#bin{width:clamp(128px,35vw,158px)!important;height:clamp(148px,42vw,188px)!important;right:clamp(7px,2.6vw,18px)!important;bottom:calc(69px + env(safe-area-inset-bottom,0px))!important;}
+.bin-body{left:0!important;top:18%!important;width:100%!important;height:82%!important;overflow:visible!important;}
+.bin-lid{left:-5%!important;top:-1%!important;width:110%!important;height:38%!important;transform-origin:88% 80%!important;}
+#bin.open .bin-lid{transform:rotate(78deg) translate(4px,-8px)!important;}
+.bin-mouth{left:12%!important;right:12%!important;top:14%!important;height:20%!important;border:5px solid #ffcf62!important;background:radial-gradient(ellipse,#071f30 0 51%,#165675 56% 71%,#f4bb4c 75% 100%)!important;}
+.bin-label{font-size:18px!important;bottom:18%!important;color:#fff5c9!important;text-shadow:0 2px 2px #063e59!important;}
+#bin.ready{filter:drop-shadow(0 12px 9px #18303e66)!important;}
+#bin.open{filter:drop-shadow(0 0 12px #ffe08b) drop-shadow(0 12px 9px #18303e66)!important;}
+/* Candy-world level map: layered sky, rolling hills, water ribbons and soft terrain. */
+.map-screen{background:linear-gradient(180deg,#78dbf7 0%,#bceffb 18%,#d8f2ba 39%,#91d66d 70%,#55b65c 100%)!important;}
+.map-screen::before{background:radial-gradient(ellipse at 14% 9%,#ffffffd9 0 3%,transparent 11%),radial-gradient(ellipse at 20% 9%,#ffffffd0 0 4%,transparent 13%),radial-gradient(ellipse at 79% 15%,#ffffffc9 0 4%,transparent 13%),radial-gradient(ellipse at 86% 14%,#ffffffc9 0 3%,transparent 11%),radial-gradient(ellipse at 10% 38%,#ffe6a8 0 5%,transparent 14%),radial-gradient(ellipse at 92% 52%,#ffe9ad 0 5%,transparent 15%),radial-gradient(ellipse at 14% 79%,#fff0b8 0 5%,transparent 15%),radial-gradient(ellipse at 82% 89%,#fff0b8 0 5%,transparent 15%);}
+.map-screen::after{height:38%;background:radial-gradient(ellipse at 50% 3%,#c7ef82 0 22%,#79cc5b 48%,#3b9850 83%);box-shadow:0 -18px 26px #398f5144;}
+.level-grid{background:linear-gradient(180deg,#a6e3ef 0%,#a5e9d1 18%,#a9df83 43%,#77ca65 75%,#4b9e51 100%)!important;border-color:#4d9b56!important;}
+.map-world{background:radial-gradient(ellipse at 12% 7%,#fff7 0 4%,transparent 12%),radial-gradient(ellipse at 86% 20%,#fff8 0 4%,transparent 12%),radial-gradient(ellipse at 18% 35%,#9fddf2 0 4%,transparent 13%),radial-gradient(ellipse at 86% 53%,#8dcfe8 0 5%,transparent 14%),radial-gradient(ellipse at 16% 73%,#fae5a2 0 5%,transparent 15%),radial-gradient(ellipse at 82% 91%,#f7e4a5 0 5%,transparent 14%),repeating-linear-gradient(165deg,transparent 0 170px,#ffffff14 171px 174px,transparent 175px 330px),linear-gradient(180deg,#92dff1 0%,#b9edce 24%,#a5dc7c 54%,#5ab760 100%)!important;}
+.map-world::before{background:radial-gradient(ellipse at 12% 8%,#e9fbba 0 5%,transparent 16%),radial-gradient(ellipse at 87% 19%,#f9e6a0 0 6%,transparent 18%),radial-gradient(ellipse at 17% 39%,#d0f0a0 0 6%,transparent 17%),radial-gradient(ellipse at 84% 61%,#c8eaa0 0 6%,transparent 18%),radial-gradient(ellipse at 12% 84%,#f4dfa0 0 6%,transparent 18%),radial-gradient(ellipse at 88% 95%,#d4f0a0 0 6%,transparent 18%);}
+.map-landmark{width:42px!important;height:42px!important;border-width:3px!important;font-size:27px!important;box-shadow:0 5px 0 #8d633a,0 8px 13px #315c3455,inset 0 2px 0 #fff!important;}
+.map-winding-path{filter:drop-shadow(0 4px 2px #2d6d4177) drop-shadow(0 0 5px #fff9)!important;}
+/* Bright game icons without decorative stars or promo copy. */
+#menu-credits{font-family:'Trebuchet MS',system-ui,sans-serif;}
+#menu-daily small{display:none!important;}
+.complete-screen{background:radial-gradient(ellipse at 50% 0%,#fffce0 0%,#ffe47d 34%,#ffae65 68%,#e77767 100%)!important;}
+.complete-ribbon{font-size:clamp(23px,6vw,31px)!important;letter-spacing:.02em;}
+.complete-card h2{font-size:clamp(27px,7.5vw,34px)!important;}
+.complete-mascots{height:clamp(94px,19vh,132px)!important;}
+.complete-mascots img{width:clamp(112px,31vw,145px)!important;height:clamp(112px,31vw,145px)!important;}
+.complete-stars{font-size:clamp(48px,14vw,62px)!important;letter-spacing:7px!important;margin:9px 0!important;}
+.complete-stats{margin:8px 0!important;}
+.complete-rating{font-family:'Trebuchet MS',system-ui,sans-serif!important;font-style:normal;font-weight:800;}
+@media(prefers-reduced-motion:reduce){.slice-knife,.slice-mark,.fresh-cut-fragment,.piece.hint-blocker{animation:none!important;}}
+
+
+/* TOUCH FIX — full-size fruit pieces in a paged two-row tray; no tiny squashed sprites. */
+#tray-shell{width:min(100%,460px);margin:5px auto 6px;padding:5px 8px 8px;border:3px solid #a96b35;border-radius:18px;background:linear-gradient(180deg,#fff2d5 0%,#f3d09b 100%);box-shadow:0 4px 0 #a66a37,0 7px 12px #68401f30,inset 0 2px 0 #fff9;}
+#tray-controls{height:27px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 4px;color:#74441e;font-weight:900;font-size:11px;}
+#tray-controls button{width:34px;height:26px;min-width:34px;border-radius:10px;background:linear-gradient(180deg,#fff0b0,#ffbf48);color:#6b3a16;font:900 21px/1 system-ui;box-shadow:0 2px 0 #aa6b27,inset 0 1px 0 #fff9;}
+#tray-controls button:disabled{opacity:.28;filter:grayscale(.6);}
+#tray-controls button[hidden]{display:none!important;}
+#tray-page-status{min-width:38px;text-align:center;font-size:11px;color:#80502a;}
+#tray{display:grid!important;grid-template-columns:repeat(var(--tray-cols,2),minmax(0,1fr))!important;grid-template-rows:repeat(1,max-content)!important;grid-auto-flow:row!important;align-items:center!important;justify-items:center!important;align-content:center!important;justify-content:stretch!important;gap:8px 8px!important;width:100%!important;height:var(--tray-content-height,140px)!important;min-height:var(--tray-content-height,140px)!important;max-height:var(--tray-content-height,140px)!important;overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;touch-action:none!important;padding:3px 2px!important;scrollbar-width:none!important;}
+#tray .piece{display:grid!important;grid-auto-columns:var(--s)!important;grid-auto-rows:var(--s)!important;width:max-content!important;height:max-content!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;justify-self:center!important;align-self:center!important;margin:0!important;padding:0!important;filter:drop-shadow(0 5px 3px #5c311e55)!important;}
+#tray .tile{display:block!important;width:var(--s)!important;height:var(--s)!important;min-width:var(--s)!important;min-height:var(--s)!important;max-width:none!important;max-height:none!important;touch-action:none!important;cursor:grab!important;}
+#tray .character-art{left:-25%!important;top:-26%!important;width:150%!important;height:150%!important;}
+/* The knife cursor is deliberately large and recognisable; it tracks the player's finger. */
+.scissors-cursor{position:fixed!important;width:104px!important;height:32px!important;z-index:92!important;pointer-events:none!important;filter:drop-shadow(0 4px 3px #2a160fb8)!important;transform-origin:10% 50%;}
+.scissors-cursor svg{display:block;width:100%;height:100%;overflow:visible;}
+.slice-knife{width:auto;height:auto;aspect-ratio:176/54;z-index:90!important;filter:drop-shadow(0 5px 4px #24150fc9)!important;transform-origin:50% 50%!important;}
+.slice-knife svg{display:block;width:100%;height:100%;overflow:visible;}
+/* Make every real join unmistakable while Cut mode is active. */
+.cut-guide{position:absolute;z-index:30;display:block;pointer-events:none;border:0;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #e34b27);animation:cutGuidePulse .55s ease-in-out infinite alternate;}
+.cut-guide-r{right:-3px;top:3%;height:94%;width:0;border-right:4px dashed #fff6ae;}
+.cut-guide-b{left:3%;bottom:-3px;width:94%;height:0;border-bottom:4px dashed #fff6ae;}
+@keyframes cutGuidePulse{from{opacity:.7}to{opacity:1;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 7px #ff9a26)}}
+.cutting #msg{background:linear-gradient(#fff2b5,#ffd56e);border:2px solid #d78a2b;color:#653414;font-weight:900;}
+/* Correct hinge: the lid swings up and back, clear of the bin opening. */
+.bin-lid{transform-origin:12% 80%!important;transition:transform .56s cubic-bezier(.2,.78,.18,1)!important;transform-style:preserve-3d;backface-visibility:visible;}
+#bin.open .bin-lid{transform:rotate(-75deg) translate(-4px,-8px)!important;}
+.bin-hinge{position:absolute;z-index:6;left:12%;top:18%;width:9px;height:18px;border:2px solid #88561f;border-radius:7px;background:linear-gradient(90deg,#fff0b2,#d59a39 50%,#86501e);box-shadow:0 2px 3px #1d302b66;pointer-events:none;}
+#bin.open .bin-hinge{filter:brightness(1.12);}
+#bin.open .bin-mouth{box-shadow:inset 0 7px 12px #071d16,0 0 0 3px #ffdb7a,0 0 15px #c4ef7b!important;}
+/* The tray is paged; the game page itself remains fixed and never needs vertical scrolling. */
+@media(max-width:370px){
+  #tray-shell{margin-top:4px;padding:4px 6px 6px;}
+  #tray-controls{height:25px;}
+  #tray-controls button{width:32px;min-width:32px;height:25px;}
+  #tray{gap:6px 5px!important;padding:2px 0!important;}
+  #tray .character-art{left:-28%!important;top:-28%!important;width:156%!important;height:156%!important;}
+  .scissors-cursor{width:96px!important;height:29px!important;}
+}
+@media(max-height:650px){
+  #tray-shell{padding-top:3px;padding-bottom:5px;}
+  #tray-controls{height:23px;}
+  #tray{gap:5px 6px!important;}
+}
+
+
+/* FINAL TOUCH / KNIFE / RECYCLER CORRECTION */
+#tray-shell{padding:6px 8px 8px!important;}
+#tray-controls{height:30px!important;}
+#tray-controls button{width:38px!important;min-width:38px!important;height:30px!important;font-size:24px!important;border-radius:11px!important;}
+#tray{grid-template-rows:repeat(1,max-content)!important;gap:8px 10px!important;}
+#tray .tile{width:var(--s)!important;height:var(--s)!important;min-width:var(--s)!important;min-height:var(--s)!important;touch-action:none!important;}
+#tray .piece{touch-action:none!important;}
+.scissors-cursor{width:124px!important;height:38px!important;z-index:100!important;transform-origin:5% 50%!important;filter:drop-shadow(0 5px 4px #29160fbb)!important;}
+.slice-knife{z-index:110!important;filter:drop-shadow(0 5px 4px #24150fc9) drop-shadow(0 0 2px #fff)!important;}
+.slice-mark{position:fixed!important;z-index:108!important;pointer-events:none!important;background:linear-gradient(90deg,transparent 0%,#fff 18%,var(--juice-color) 50%,#fff 82%,transparent 100%)!important;box-shadow:0 0 7px #fff,0 0 14px var(--juice-color)!important;}
+.slice-mark.vertical{width:5px!important;height:auto!important;transform-origin:top center!important;animation:cutMarkV .42s ease-out forwards!important;}
+.slice-mark.horizontal{height:5px!important;width:auto!important;transform-origin:left center!important;animation:cutMarkH .42s ease-out forwards!important;}
+.slice-mark{height:4px!important;width:4px!important;box-shadow:0 0 7px #fff,0 0 14px var(--juice-color)!important;}
+/* Recycler cap is hinged at the back and lifts upward, staying connected to its hinge rail. */
+#bin{overflow:visible!important;}
+.bin-lid{z-index:7!important;left:-5%!important;top:-2%!important;width:110%!important;height:40%!important;transform-origin:50% 94%!important;transition:transform .62s cubic-bezier(.2,.8,.2,1)!important;transform:translateY(0) rotate(0deg)!important;}
+#bin.open .bin-lid{transform:translateY(-34px) rotate(6deg)!important;}
+.bin-hinge-rail{position:absolute;z-index:5;left:21%;top:17%;width:58%;height:9px;border-radius:8px;border:2px solid #784820;background:linear-gradient(180deg,#fff3b2,#d69a3c 48%,#77471f);box-shadow:0 2px 4px #1b302b66;pointer-events:none;}
+.bin-hinge{position:absolute;z-index:8;top:15.5%;width:13px;height:20px;border:2px solid #70421f;border-radius:7px;background:linear-gradient(90deg,#fff2c2,#d29a48 48%,#71421e);box-shadow:0 2px 4px #132b3166;pointer-events:none;}
+.bin-hinge.pin-left{left:20%;}
+.bin-hinge.pin-right{right:20%;}
+#bin.open .bin-hinge{filter:brightness(1.15);}
+#bin.open .bin-mouth{box-shadow:inset 0 7px 12px #071d16,0 0 0 3px #ffdb7a,0 0 15px #c4ef7b!important;}
+@media(max-width:370px){
+  #tray-controls{height:29px!important;}
+  #tray-controls button{width:36px!important;min-width:36px!important;height:29px!important;}
+  .scissors-cursor{width:116px!important;height:36px!important;}
+}
+
+
+
+/* FINAL USER-PREFERRED TRAY + GRAB + SCISSORS OVERRIDES */
+#tray-shell{display:contents!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;}
+#tray-controls{display:none!important;}
+#tray{
+  display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;
+  justify-content:center!important;align-content:center!important;align-items:center!important;
+  justify-items:unset!important;grid-template-columns:none!important;grid-auto-rows:auto!important;
+  width:100%!important;height:var(--tray-height,auto)!important;min-height:var(--tray-height,auto)!important;
+  max-height:none!important;gap:7px 9px!important;padding:3px 0!important;margin:2px auto 0!important;
+  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  touch-action:pan-y!important;scrollbar-width:none!important;
+}
+#tray::before,#tray::after{display:none!important;content:none!important;}
+#tray .piece{
+  display:grid!important;flex:0 0 auto!important;grid-auto-columns:var(--s)!important;grid-auto-rows:var(--s)!important;
+  width:max-content!important;height:max-content!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;justify-self:auto!important;align-self:auto!important;
+  margin:0!important;padding:0!important;touch-action:none!important;
+  filter:drop-shadow(0 4px 3px #6c3a2050)!important;
+}
+#tray .tile{display:block!important;width:var(--s)!important;height:var(--s)!important;min-width:var(--s)!important;min-height:var(--s)!important;max-width:none!important;max-height:none!important;touch-action:none!important;cursor:grab!important;}
+#tray .character-art{left:-20%!important;top:-20%!important;width:140%!important;height:140%!important;}
+/* The held piece stays the same size as the tray, with only a tiny visual lift. */
+#ghost{position:fixed!important;z-index:82!important;pointer-events:none!important;transform:scale(1)!important;transform-origin:top left!important;filter:drop-shadow(0 5px 4px #4a2b1a55)!important;}
+#ghost .tile{width:var(--s)!important;height:var(--s)!important;min-width:var(--s)!important;min-height:var(--s)!important;}
+#ghost .character-art{left:-20%!important;top:-20%!important;width:140%!important;height:140%!important;}
+/* Keep the familiar red-handled scissors; remove every knife graphic. */
+.knife-cursor,.slice-knife{display:none!important;}
+.scissors-cursor{position:fixed!important;z-index:100!important;width:50px!important;height:36px!important;pointer-events:none!important;filter:drop-shadow(0 3px 3px #3b1b12aa)!important;transform-origin:40% 50%;animation:scissorsReady .55s ease-in-out infinite alternate!important;}
+.scissors-cursor svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important;}
+@keyframes scissorsReady{to{transform:rotate(7deg) translateY(-1px);}}
+.slice-scissors{position:fixed!important;z-index:112!important;width:52px!important;height:38px!important;pointer-events:none!important;filter:drop-shadow(0 4px 3px #30150faa)!important;}
+.slice-scissors svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important;}
+.slice-scissors .scissor-upper,.scissors-cursor .scissor-upper{transform-box:view-box;transform-origin:40px 35px;animation:snipUpper .28s ease-in-out infinite alternate;}
+.slice-scissors .scissor-lower,.scissors-cursor .scissor-lower{transform-box:view-box;transform-origin:40px 35px;animation:snipLower .28s ease-in-out infinite alternate;}
+@keyframes snipUpper{to{transform:rotate(7deg)}}
+@keyframes snipLower{to{transform:rotate(-7deg)}}
+#game-nav .scissors-emoji{font-size:clamp(22px,6.5vw,28px)!important;}
+@media(max-width:360px){
+  #tray{gap:5px 7px!important;padding:2px 0!important;}
+  #tray .character-art{left:-18%!important;top:-18%!important;width:136%!important;height:136%!important;}
+  #ghost .character-art{left:-18%!important;top:-18%!important;width:136%!important;height:136%!important;}
+}
+@media(prefers-reduced-motion:reduce){.scissors-cursor,.slice-scissors .scissor-upper,.slice-scissors .scissor-lower{animation:none!important;}}
+
+
+/* FIXED CRATE + LOOSE, ALL-VISIBLE FRUIT FIELD
+   The crate footprint is constant for a given device across all 50 levels.
+   Grid cells scale with n; the tray remains loose and has no cards or paging. */
+body.playing #board{
+  box-sizing:border-box!important;
+  width:var(--crate-size)!important;
+  height:var(--crate-size)!important;
+  max-width:none!important;
+  flex:0 0 auto!important;
+  margin:4px auto 6px!important;
+  border-style:solid!important;
+  border-radius:17px!important;
+  overflow:visible!important;
+}
+body.playing #board>.cell{
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  border-radius:5px!important;
+}
+body.playing #tray{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  height:var(--tray-height)!important;
+  min-height:var(--tray-height)!important;
+  max-height:var(--tray-height)!important;
+  margin:0 auto!important;
+  padding:3px 0 4px!important;
+  gap:4px 7px!important;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  touch-action:pan-y!important;
+  scrollbar-width:none!important;
+}
+body.playing #tray::before,body.playing #tray::after{display:none!important;content:none!important;}
+body.playing #tray .piece{
+  display:grid!important;
+  flex:0 0 auto!important;
+  grid-auto-columns:var(--tray-cell)!important;
+  grid-auto-rows:var(--tray-cell)!important;
+  width:max-content!important;height:max-content!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+  touch-action:none!important;
+  filter:drop-shadow(0 3px 2px #70401f55)!important;
+}
+body.playing #tray .tile{
+  display:block!important;
+  width:var(--tray-cell)!important;height:var(--tray-cell)!important;
+  min-width:var(--tray-cell)!important;min-height:var(--tray-cell)!important;
+  max-width:none!important;max-height:none!important;
+  touch-action:none!important;cursor:grab!important;
+}
+body.playing #tray .character-art{left:-24%!important;top:-24%!important;width:148%!important;height:148%!important;}
+/* The held piece is expanded to the exact live board-cell size, not the tray size. */
+body.playing #ghost{position:fixed!important;z-index:82!important;pointer-events:none!important;transform:none!important;transform-origin:top left!important;}
+body.playing #ghost .tile{width:var(--s)!important;height:var(--s)!important;min-width:var(--s)!important;min-height:var(--s)!important;}
+body.playing #ghost .character-art{left:-24%!important;top:-23%!important;width:148%!important;height:148%!important;}
+@media(max-width:370px){
+  body.playing #board{border-radius:14px!important;margin-top:3px!important;margin-bottom:4px!important;}
+  body.playing #tray{gap:3px 5px!important;padding-top:2px!important;padding-bottom:3px!important;}
+}
+@media(max-height:620px){
+  body.playing #game-header{flex-basis:42px;height:42px;min-height:42px;}
+  body.playing main{padding-bottom:calc(63px + env(safe-area-inset-bottom,0px));}
+}
+
+</style>
+</head>
+<body>
+<!-- Stage B: app navigation screens. Gameplay remains the same underneath these screens. -->
+<section id="splash-screen" class="app-screen splash-screen" aria-label="Fruit Crate splash screen">
+  <div class="splash-awning"></div>
+  <div class="splash-brand">
+    <div class="brand-fruits"><img src="assets/character-strawberry-happy.png" alt=""><img src="assets/character-orange-happy.png" alt=""><img src="assets/character-grapes-happy.png" alt=""></div>
+    <div class="brand-plaque"><span class="brand-leaves">🍃</span><strong>Fruit Crate</strong></div>
+  </div>
+  <div class="splash-ground">🍓 🍊 🍇</div>
+  <button class="boot-skip" type="button" data-boot-skip>Skip</button>
+</section>
+<section id="loading-screen" class="app-screen loading-screen" hidden aria-label="Loading game">
+  <div class="loading-card">
+    <div class="loading-fruit">🍓 🍊 🍇</div>
+    <h2>Getting the fruit ready...</h2>
+    <p id="loading-caption">Loading characters and sounds</p>
+    <div class="loading-track"><i id="loading-progress"></i></div>
+    <strong id="loading-percent">0%</strong>
+  </div>
+  <button class="boot-skip" type="button" data-boot-skip>Skip</button>
+</section>
+<section id="main-menu" class="app-screen menu-screen" hidden aria-label="Main menu">
+  <div class="menu-awning"></div>
+  <div class="menu-topline"><span class="menu-progress-chip" id="menu-progress-top">🍓</span><button id="menu-settings" class="round-icon" type="button" aria-label="Settings">⚙️</button></div>
+  <div class="menu-hero">
+    <div class="menu-mascots"><img src="assets/character-strawberry-happy.png" alt="Happy strawberry"><img src="assets/character-orange-happy.png" alt="Happy orange"><img src="assets/character-grapes-happy.png" alt="Happy grapes"></div>
+    <div class="menu-title-plaque"><span>🍃</span><h1>Fruit Crate</h1></div>
+  </div>
+  <div class="menu-actions">
+    <button id="menu-play" class="menu-primary" type="button"><span>▶</span><b>Play / Continue</b></button>
+    <button id="menu-levels" class="menu-secondary" type="button">▦ &nbsp; Level Select</button>
+    <button id="menu-daily" class="menu-daily" type="button">🌞 &nbsp; Daily Challenge</button>
+    <div class="menu-mini-row"><button id="menu-howto" type="button">? How to Play</button><button id="menu-credits" type="button">🍃 Credits</button></div>
+  </div>
+  <div class="menu-footer"><span id="menu-progress">LEVEL 1 / 50</span></div>
+</section>
+<section id="level-map-screen" class="app-screen map-screen" hidden aria-label="Level selection">
+  <div class="screen-heading"><button id="map-back" class="back-button" type="button">‹</button><div><small>LEVEL MAP</small><h2>Choose a Level</h2></div><span class="map-progress" id="map-progress">1 / 50</span></div>
+  <div class="map-summary"><span>⭐ <b id="map-stars">0</b> stars earned</span><span>🔓 <b id="map-unlocked">1</b> levels unlocked</span></div>
+  <div id="level-grid" class="level-grid" aria-label="Levels 1 to 50"></div>
+  <div class="map-legend"><span>⭐ Completed</span><span>● Available</span><span>🔒 Locked</span></div>
+</section>
+<section id="level-intro-screen" class="app-screen intro-screen" hidden aria-label="Level introduction">
+  <div class="intro-card">
+    <div class="intro-fruit-row"><img src="assets/character-strawberry-happy.png" alt=""><img src="assets/character-apple-happy.png" alt=""></div>
+    <small class="intro-kicker">LEVEL DETAILS</small>
+    <div class="intro-level" id="intro-level">LEVEL 1</div>
+    <h2 id="intro-title">A little fruit practice</h2>
+    <p id="intro-description">Place each fruit shape into the crate. No cuts needed yet.</p>
+    <div class="intro-stats">
+      <div><span>BOARD</span><b id="intro-board">3 × 3</b></div>
+      <div><span>CUTS</span><b id="intro-cuts">0</b></div>
+      <div><span>GOAL</span><b>Fill crate</b></div>
+    </div>
+    <p class="intro-tip">💡 Green preview means a piece fits. Extra fruit is recycled automatically.</p>
+    <button id="intro-start" class="menu-primary" type="button">Start Level <span>→</span></button>
+    <button id="intro-back" class="text-button" type="button">Back to levels</button>
+  </div>
+</section>
+<section id="level-complete-screen" class="app-screen complete-screen" hidden aria-label="Level complete">
+  <div class="complete-confetti" aria-hidden="true">🎉　🍊　🎈　🍓　🎉</div>
+  <div class="complete-card">
+    <div class="complete-mascots"><img src="assets/character-strawberry-celebrate.png" alt="Celebrating strawberry"><img src="assets/character-orange-celebrate.png" alt="Celebrating orange"></div>
+    <div class="complete-ribbon">LEVEL COMPLETE!</div>
+    <h2 id="complete-level-title">Level 1 cleared!</h2>
+    <p class="complete-subtitle">Great job!</p>
+    <div id="complete-stars" class="complete-stars" aria-label="Stars earned">★★★</div>
+    <div class="complete-stats">
+      <div><span>LEVEL</span><b id="complete-level-number">1</b></div>
+      <div><span>CUTS USED</span><b id="complete-cuts-used">0</b></div>
+      <div><span>HINTS USED</span><b id="complete-hints-used">0</b></div>
+    </div>
+    <p id="complete-rating" class="complete-rating">Perfect fruit work!</p>
+    <button id="complete-next" class="menu-primary" type="button">Next Level <span>→</span></button>
+    <div class="complete-secondary"><button id="complete-replay" type="button">↻ Replay</button><button id="complete-map" type="button">▦ Level Map</button><button id="complete-home" type="button">⌂ Home</button></div>
+  </div>
+</section>
+<section id="howto-screen" class="app-screen howto-screen" hidden aria-label="How to play">
+  <div class="screen-heading"><button id="howto-back" class="back-button" type="button">‹</button><div><small>QUICK GUIDE</small><h2>How to Play</h2></div></div>
+  <div class="howto-list">
+    <article><span>👆</span><div><b>Place the fruit</b><p>Drag each shape into the crate. Green shows a valid fit; red means it is blocked.</p></div></article>
+    <article><span>✂️</span><div><b>Cut extra blocks</b><p>Tap Cut, then the glowing dashed seam. The character face stays on its original tile.</p></div></article>
+    <article><span>💡</span><div><b>Use a helpful hint</b><p>Hint shows the next verified step, including the exact cut or placement.</p></div></article>
+    <article><span>🗑️</span><div><b>Watch the clean-up</b><p>When the crate is full, leftover pieces fly into the garden recycler automatically.</p></div></article>
+  </div>
+  <button id="howto-play" class="menu-primary" type="button">Let's Play <span>→</span></button>
+</section>
+<section id="credits-screen" class="app-screen credits-screen" hidden aria-label="Credits">
+  <div class="credits-card"><div class="credits-icon">🍓</div><h2>Fruit Crate</h2><p class="credits-note">Game edition 1.0</p><button id="credits-back" class="menu-primary" type="button">Back to Menu</button></div>
+</section>
+<section id="pause-screen" class="app-screen pause-screen" hidden aria-label="Pause menu">
+  <div class="pause-card"><div class="pause-fruit">🍎</div><small>TAKE A LITTLE BREAK</small><h2>Game Paused</h2><button id="pause-resume" class="menu-primary" type="button">▶ Resume</button><button id="pause-restart" class="menu-secondary" type="button">↻ Restart Level</button><button id="pause-levels" class="menu-secondary" type="button">▦ Level Map</button><button id="pause-home" class="text-button" type="button">Main Menu</button></div>
+</section>
+<header id="game-header"><button id="game-menu" type="button" aria-label="Pause game">☰</button><h1>Fruit Crate</h1></header>
+<main>
+<div class="status-row"><span id="msg" role="status" aria-live="polite"></span><button id="audio-settings" type="button" aria-expanded="false">♫ Audio</button><button id="help" type="button" aria-label="How to play">? How to play</button></div>
+<div id="hint-guide" class="hint-guide" hidden aria-live="polite"><span id="hint-guide-icon" class="hint-guide-icon">💡</span><span class="hint-guide-copy"><strong id="hint-guide-title">Next move</strong><small id="hint-guide-text"></small></span><button id="hint-guide-close" type="button" aria-label="Close hint">×</button></div>
+<div id="board"></div>
+<div id="tray" aria-label="Loose fruit pieces"></div>
+<div id="bin" aria-label="Fruit recycling bin" title="Fruit recycling bin">
+  <div class="bin-mouth"></div>
+  <span class="bin-hinge-rail" aria-hidden="true"></span><span class="bin-hinge pin-left" aria-hidden="true"></span><span class="bin-hinge pin-right" aria-hidden="true"></span>
+  <svg class="bin-body" viewBox="0 0 180 190" aria-hidden="true">
+    <defs>
+      <linearGradient id="binBody3D" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#0e6680"/><stop offset=".18" stop-color="#28b9d5"/><stop offset=".42" stop-color="#168dad"/><stop offset=".72" stop-color="#08718f"/><stop offset="1" stop-color="#06475f"/></linearGradient>
+      <linearGradient id="binBodySide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffffff66"/><stop offset=".38" stop-color="#ffffff0c"/><stop offset="1" stop-color="#002a4866"/></linearGradient>
+      <linearGradient id="binRim3D" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3b0"/><stop offset=".28" stop-color="#ffca54"/><stop offset=".72" stop-color="#e78b24"/><stop offset="1" stop-color="#9f4d17"/></linearGradient>
+      <linearGradient id="binBadge3D" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7d5"/><stop offset="1" stop-color="#e8b95c"/></linearGradient>
+      <linearGradient id="binFoot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16445a"/><stop offset="1" stop-color="#062b40"/></linearGradient>
+    </defs>
+    <ellipse cx="90" cy="178" rx="65" ry="10" fill="#183a43" opacity=".3"/>
+    <path d="M20 38 Q90 55 160 38 L146 163 Q90 184 34 163 Z" fill="url(#binBody3D)" stroke="#063c54" stroke-width="5"/>
+    <path d="M29 49 Q90 63 151 49 L140 155 Q90 171 40 155 Z" fill="url(#binBodySide)"/>
+    <path d="M45 57 L49 158 M67 62 L69 165 M112 62 L110 165 M135 57 L130 158" stroke="#b8f5f1" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+    <path d="M24 42 Q90 59 156 42" fill="none" stroke="url(#binRim3D)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M27 49 Q90 65 153 49" fill="none" stroke="#063f51" stroke-width="3" opacity=".7"/>
+    <path d="M35 163 Q90 181 145 163" fill="none" stroke="#83e4e5" stroke-width="5" stroke-linecap="round"/>
+    <rect x="43" y="81" width="94" height="66" rx="21" fill="url(#binBadge3D)" stroke="#07536b" stroke-width="5"/>
+    <rect x="49" y="87" width="82" height="54" rx="16" fill="#fff8db" opacity=".42"/>
+    <path d="M90 133 C61 116 68 98 87 98 C95 108 96 122 90 133Z" fill="#48a84c" stroke="#26713c" stroke-width="2.5"/>
+    <path d="M91 133 C120 116 113 98 94 98 C86 108 85 122 91 133Z" fill="#8bcf59" stroke="#26713c" stroke-width="2.5"/>
+    <path d="M90 136 L91 107" stroke="#26713c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="34" cy="64" r="4" fill="#ffe7a0" stroke="#98551e" stroke-width="1.5"/><circle cx="146" cy="64" r="4" fill="#ffe7a0" stroke="#98551e" stroke-width="1.5"/>
+    <path d="M42 169 L37 179 M138 169 L143 179" stroke="url(#binFoot)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M32 181 L53 181 M127 181 L148 181" stroke="#063044" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <svg class="bin-lid" viewBox="0 0 190 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="binLidTop3D" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a2"/><stop offset=".28" stop-color="#ffc24b"/><stop offset=".68" stop-color="#ef8d2d"/><stop offset="1" stop-color="#b4531d"/></linearGradient>
+      <linearGradient id="binLidSide3D" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d47729"/><stop offset="1" stop-color="#75351e"/></linearGradient>
+    </defs>
+    <path d="M7 33 Q95 -4 183 33 L174 53 Q95 78 16 53 Z" fill="url(#binLidSide3D)" stroke="#63371d" stroke-width="4"/>
+    <path d="M7 28 Q95 -8 183 28 L175 42 Q95 65 15 42 Z" fill="url(#binLidTop3D)" stroke="#fff0aa" stroke-width="3"/>
+    <path d="M25 29 Q95 2 165 29" fill="none" stroke="#fff8cf" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>
+    <rect x="75" y="4" width="40" height="15" rx="7" fill="#e9eff1" stroke="#436273" stroke-width="3"/><rect x="81" y="7" width="28" height="7" rx="3" fill="#ffffff"/>
+    <circle cx="20" cy="44" r="4" fill="#fdf0bc" stroke="#8f501e"/><circle cx="170" cy="44" r="4" fill="#fdf0bc" stroke="#8f501e"/>
+  </svg>
+  <span class="bin-label" aria-hidden="true">♻</span>
+</div>
+<button class="go" id="next" hidden>Next level</button>
+<div id="tutorial" class="tutorial-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <section class="tutorial-card">
+    <div class="tutorial-kicker">FRUIT CRATE · HOW TO PLAY</div>
+    <div id="tutIcon" class="tutorial-icon" aria-hidden="true">👆</div>
+    <h2 id="tutTitle">Drag fruit into the crate</h2>
+    <p id="tutText">Drag a fruit piece from the tray into the wooden crate.</p>
+    <div id="tutExample" class="tutorial-example">Green preview = fits · Red preview = blocked</div>
+    <div id="tutDots" class="tutorial-dots" aria-hidden="true"></div>
+    <div class="tutorial-actions">
+      <button id="tutBack" type="button">Back</button>
+      <button id="tutSkip" type="button">Skip</button>
+      <button id="tutNext" class="primary" type="button">Next</button>
+    </div>
+  </section>
+</div>
+<div id="audio-panel" class="audio-panel" hidden role="dialog" aria-label="Audio settings">
+  <div class="audio-panel-head"><strong>Sound Settings</strong><button id="audio-close" type="button" aria-label="Close audio settings">×</button></div>
+  <label class="audio-control"><span>Background music</span><span id="music-value" class="audio-value">24%</span><input id="music-volume" type="range" min="0" max="100" step="1" value="24"></label>
+  <label class="audio-control"><span>Sound effects</span><span id="sfx-value" class="audio-value">82%</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="82"></label>
+  <label class="audio-extra"><input id="vibration-toggle" type="checkbox" checked><span>Vibration feedback</span></label>
+  <label class="audio-extra"><input id="motion-toggle" type="checkbox" checked><span>Character animations</span></label>
+  <p class="audio-note">Music and effects can be adjusted separately. Your choices are saved on this device.</p>
+</div>
+<nav id="game-nav">
+<button id="cut"><span class="nav-emoji scissors-emoji">✂️</span><b>Cut</b><em id="left"></em></button>
+<button id="hint" aria-label="Show a hint"><span class="nav-emoji">💡</span><b>Hint</b></button>
+<button id="undo"><span class="nav-emoji">↩️</span><b>Undo</b></button>
+<button id="reset"><span class="nav-emoji">🔄</span><b>Restart</b></button>
+<button id="sound"><span class="nav-emoji">🔊</span><b class="sound-label">Sound</b></button>
+</nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const dot=(c,x,y,r)=>`radial-gradient(circle at ${x}% ${y}%,${c} 0 ${r}%,transparent ${r+2}%)`;
+// Skin, inside colour, and fruit texture from the original game.
+const fruit=[
+  ['#1f8a43','#ffc0c8','radial-gradient(ellipse at 28% 16%,#ffb3bd 0 5%,transparent 27%),radial-gradient(circle at 22% 35%,#ffe99a 0 1.4px,transparent 2.2px),radial-gradient(circle at 70% 68%,#ffe99a 0 1.4px,transparent 2.2px),linear-gradient(145deg,#ff6679 0%,#f42f51 52%,#b80e39 100%)'],
+  ['#d96a00','#ffe9a0','radial-gradient(ellipse at 28% 18%,#fff2b4 0 5%,transparent 28%),radial-gradient(circle,#ffdf83 0 .9px,transparent 1.9px),linear-gradient(145deg,#ffd15c 0%,#ff9d1c 48%,#d85a08 100%)'],
+  ['#7a4a22','#f1fbbd','radial-gradient(ellipse at 26% 16%,#f6ffcc 0 5%,transparent 29%),radial-gradient(circle,#d6f28a 0 .8px,transparent 1.8px),linear-gradient(145deg,#b8e95a 0%,#83c934 55%,#4e8d24 100%)'],
+  ['#5b2396','#ead2ff','radial-gradient(circle at 25% 22%,#e8c1ff 0 7%,transparent 22%),radial-gradient(circle at 72% 72%,#6427a4 0 10%,transparent 20%),linear-gradient(145deg,#bd7af0 0%,#9850dc 52%,#572095 100%)'],
+  ['#a80f2a','#ffd0d0','radial-gradient(ellipse at 26% 14%,#ffb1b9 0 5%,transparent 28%),radial-gradient(circle,#ffe98a 0 1px,transparent 2px),linear-gradient(145deg,#ff6a78 0%,#ef304c 55%,#a90e32 100%)'],
+  ['#b98b00','#fff6c2','radial-gradient(ellipse at 25% 16%,#fff2a1 0 6%,transparent 28%),repeating-linear-gradient(105deg,transparent 0 13px,#ffed8a55 14px 16px,transparent 17px 28px),linear-gradient(145deg,#ffe35a 0%,#f9bd18 55%,#cb780b 100%)']
+];
+const fruitJuice=['#e9234b','#ff8618','#79b92a','#8e39c8','#e92645','#e9a90d'];
+const fruitJuiceLight=['#ffb5c0','#ffe1a0','#dfff9b','#e6c3ff','#ffb0ba','#fff0a0'];
+const fruitJuiceDark=['#8c092a','#a94008','#38691b','#4b137b','#830a29','#845400'];
+const characterAssets=['strawberry','orange','apple','grapes','strawberry','mango'];
+function characterMood(mood){
+  if(mood==='cry'||mood==='scared')return 'scared';
+  if(mood==='win'||mood==='excited')return 'celebrate';
+  return 'happy';
+}
+const dirs={l:[-1,0],r:[1,0],t:[0,-1],b:[0,1]};
+const edge={l:'inset 6px 0 0 ',r:'inset -6px 0 0 ',t:'inset 0 6px 0 ',b:'inset 0 -6px 0 '};
+let level=1,n,S,pieces,start,past=[],cutting=false,drag,focus,fresh=-1,cuts,muted=false,random=Math.random;
+let tutorialSeen=false,tutorialStep=0,firstPlacement=false,hintMessage='',hintState=null,hintInfo=null;
+let musicVolume=.16,sfxVolume=.48,musicPlayer=null,cleanupStarted=false,cleaning=false,cleanupFinished=false,cleanupEpoch=0;
+let trayPageIndex=0,trayPageSize=4,trayCellSize=26,trayPlan=null;
+let vibrationEnabled=true,animationsEnabled=true,completedStars={},sessionHints=0,sessionRestarts=0,selectedLevel=1,levelCutAllowance=0,completionShown=false;
+let dailyChallenge=false,dailySeedValue=0,dailyDone={};
+try{
+  const savedLevel=+(localStorage.getItem('fruit-crate-level-v2')||1);
+  level=Math.min(50,Math.max(1,savedLevel));
+  tutorialSeen=localStorage.getItem('fruit-crate-tutorial-v1')==='1';
+  const savedAudio=JSON.parse(localStorage.getItem('fruit-crate-audio-v1')||'{}');
+  musicVolume=Number.isFinite(savedAudio.music)?Math.min(.65,Math.max(0,savedAudio.music)):.16;
+  sfxVolume=Number.isFinite(savedAudio.sfx)?Math.min(.55,Math.max(0,savedAudio.sfx)):.48;
+  muted=!!savedAudio.muted;
+  const savedPrefs=JSON.parse(localStorage.getItem('fruit-crate-prefs-v1')||'{}');
+  vibrationEnabled=savedPrefs.vibration!==false;animationsEnabled=savedPrefs.animations!==false;
+  completedStars=JSON.parse(localStorage.getItem('fruit-crate-stars-v1')||'{}')||{};
+  dailyDone=JSON.parse(localStorage.getItem('fruit-crate-daily-v1')||'{}')||{};
+}catch(e){}
+// A fresh install always starts at Level 1, after the tutorial.
+if(!tutorialSeen)level=1;
+let highestUnlocked=1;
+try{highestUnlocked=Math.min(50,Math.max(1,+(localStorage.getItem('fruit-crate-unlocked-v2')||level)||1));}catch(e){}
+// 50-level difficulty curve: introduce placement first, then one cut, larger boards,
+// longer extensions, and spare cleanup pieces in small controlled steps.
+function settingsForLevel(l){
+  // Gentle onboarding: first teach placement, then introduce one cut at a time.
+  if(l<=5)  return {size:3,extensions:0,extraLength:1,spares:0};
+  if(l<=8)  return {size:3,extensions:1,extraLength:1,spares:0};
+  if(l<=12) return {size:4,extensions:0,extraLength:1,spares:0};
+  if(l<=16) return {size:4,extensions:1,extraLength:1,spares:0};
+  if(l<=20) return {size:4,extensions:2,extraLength:1,spares:0};
+  if(l<=25) return {size:5,extensions:1,extraLength:1,spares:0};
+  if(l<=30) return {size:5,extensions:2,extraLength:1,spares:0};
+  if(l<=35) return {size:5,extensions:2,extraLength:2,spares:0};
+  if(l<=40) return {size:6,extensions:2,extraLength:1,spares:1};
+  if(l<=45) return {size:6,extensions:2,extraLength:2,spares:1};
+  return {size:6,extensions:3,extraLength:2,spares:1};
+}
+const LEVEL_SETTINGS=Array.from({length:50},(_,i)=>settingsForLevel(i+1));
+const rnd=a=>a[random()*a.length|0];
+function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+const ARM='<svg viewBox="0 0 60 50"><path d="M60 37Q38 46 25 28" fill="none" stroke="#2b140a" stroke-width="11" stroke-linecap="round"/><path d="M60 37Q38 46 25 28" fill="none" style="stroke:var(--arm)" stroke-width="6" stroke-linecap="round"/><path d="M27 31C19 36 9 31 9 22L3 13C1 9 6 6 9 10L14 17L11 6C10 1 17 0 18 5L20 15L22 5C23 0 30 2 28 7L26 17C31 13 36 17 32 21C34 25 31 29 27 31Z" style="fill:var(--glove)" stroke="#2b140a" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const POINT='<svg viewBox="0 0 68 88"><path d="M22 9c0-8 12-8 12 0v25c2-5 11-4 11 2 2-4 10-3 10 3 3-3 10-1 10 5v12c0 12-7 19-18 19H34c-8 0-12-4-16-10L5 46c-4-7 4-12 9-6l8 8Z" fill="#ffd0a3" stroke="#5a2c12" stroke-width="3" stroke-linejoin="round"/><path d="M25 10v8M45 37v9M55 41v7" stroke="#e9a873" stroke-width="3" stroke-linecap="round"/><rect x="23" y="73" width="36" height="14" rx="4" fill="#2f7de1" stroke="#5a2c12" stroke-width="3"/></svg>';
+const find=(cells,x,y)=>cells.find(c=>c.x===x&&c.y===y);
+const SOUND_FILES={
+  click:'assets/audio/ui-click.mp3',pickup:'assets/audio/fruit-pickup.mp3',place:'assets/audio/fruit-place.mp3',
+  invalid:'assets/audio/invalid-bump.mp3',snip:'assets/audio/scissors-snip.mp3',slice:'assets/audio/fruit-slice.mp3',
+  splash:'assets/audio/juice-splash.mp3',drip:'assets/audio/juice-drip.mp3',binOpen:'assets/audio/bin-open.mp3',
+  binDrop:'assets/audio/bin-drop.mp3',binClose:'assets/audio/bin-close.mp3',victory:'assets/audio/level-complete.mp3'
+};
+function persistAudioSettings(){
+  try{localStorage.setItem('fruit-crate-audio-v1',JSON.stringify({music:musicVolume,sfx:sfxVolume,muted}))}catch(e){}
+}
+function playSound(name,options={}){
+  if(muted||sfxVolume<=0)return;
+  const src=SOUND_FILES[name];if(!src)return;
+  try{
+    const a=new Audio(src);a.preload='auto';const softGain=({click:.55,pickup:.52,place:.56,invalid:.42,snip:.62,slice:.55,splash:.48,drip:.44,binOpen:.48,binDrop:.5,binClose:.5,victory:.58})[name]??.5;a.volume=Math.max(0,Math.min(.68,sfxVolume*(options.gain??1)*softGain));
+    if(options.rate)a.playbackRate=options.rate;
+    a.play().catch(()=>{});
+  }catch(e){}
+}
+function startBackgroundMusic(){
+  if(muted||musicVolume<=0)return;
+  try{
+    if(!musicPlayer){musicPlayer=new Audio('assets/audio/background-loop.mp3');musicPlayer.loop=true;musicPlayer.preload='auto';}
+    musicPlayer.volume=musicVolume;
+    if(musicPlayer.paused)musicPlayer.play().catch(()=>{});
+  }catch(e){}
+}
+function updateAudioUI(){
+  $('music-volume').value=Math.round(musicVolume*100);$('sfx-volume').value=Math.round(sfxVolume*100);
+  $('music-value').textContent=Math.round(musicVolume*100)+'%';$('sfx-value').textContent=Math.round(sfxVolume*100)+'%';
+  $('sound').querySelector('.sound-label').textContent=muted?'Off':'Sound';
+  $('sound').setAttribute('aria-pressed',String(!muted));
+  if($('vibration-toggle'))$('vibration-toggle').checked=vibrationEnabled;
+  if($('motion-toggle'))$('motion-toggle').checked=animationsEnabled;
+  document.body.classList.toggle('reduced-effects',!animationsEnabled);
+  if(musicPlayer){musicPlayer.volume=musicVolume;musicPlayer.muted=muted;if(muted)musicPlayer.pause();else startBackgroundMusic();}
+}
+function persistGamePreferences(){try{localStorage.setItem('fruit-crate-prefs-v1',JSON.stringify({vibration:vibrationEnabled,animations:animationsEnabled}))}catch(e){}}
+function vibrate(pattern){if(vibrationEnabled&&navigator.vibrate)navigator.vibrate(pattern)}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+// Unlock background audio after the first real user gesture (required by mobile browsers).
+addEventListener('pointerdown',()=>startBackgroundMusic(),{once:true});
+
+function splash(x,y,color){
+  for(let i=0;i<26;i++){
+    const d=document.createElement('i');d.className='drop';
+    const juice=color||'#ff9a32';
+    d.style.cssText=`left:${x}px;top:${y}px;background:radial-gradient(circle at 28% 22%,#ffffff 0 10%,${juice} 24%,${juice} 100%);box-shadow:0 0 4px ${juice}99;`
+    document.body.append(d);
+    const dx=Math.random()*180-90,dy=-Math.random()*110;
+    d.animate([{transform:'none'},{transform:`translate(${dx*.6}px,${dy}px)`},{transform:`translate(${dx}px,${dy+180}px) scale(.3)`,opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>d.remove();
+  }
+}
+const mid=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+function look(p){
+  document.querySelectorAll('.face').forEach(f=>{
+    const m=mid(f);let dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+    if(d<8){dx=0;dy=1;d=1}
+    f.style.setProperty('--lx',dx/d*36+'%');f.style.setProperty('--ly',dy/d*36+'%');
+  });
+}
+function make(cells,f,assignCharacter=false){
+  const minX=Math.min(...cells.map(c=>c.x)),minY=Math.min(...cells.map(c=>c.y));
+  const mapped=cells.map(c=>({...c,x:c.x-minX,y:c.y-minY,c:c.c||'',character:!!c.character}));
+  // The face is anchored to one physical tile, not recalculated after every cut.
+  if(assignCharacter&&mapped.length){
+    const links=q=>Object.values(dirs).filter(([dx,dy])=>mapped.some(v=>v.x===q.x+dx&&v.y===q.y+dy)).length;
+    const head=[...mapped].sort((a,b)=>links(b)-links(a)||a.y-b.y||a.x-b.x)[0];
+    head.character=true;
+  }
+  return{cells:mapped,f,pos:null,gone:false};
+}
+function build(){
+  random=seeded(dailyChallenge?dailySeedValue:level*7919);
+  const settings=LEVEL_SETTINGS[level-1]||LEVEL_SETTINGS[LEVEL_SETTINGS.length-1];
+  cuts=settings.extensions;
+  n=settings.size;
+  let shapes,attempts=0;
+  do{
+    const free=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)free.push({x,y,c:'',solutionX:x,solutionY:y});
+    shapes=[];
+    while(free.length){
+      const s=[free.shift()],size=3+(random()*3|0);
+      while(s.length<size){
+        const near=free.filter(f=>s.some(c=>Math.abs(c.x-f.x)+Math.abs(c.y-f.y)===1));
+        if(!near.length)break;
+        const f=rnd(near);free.splice(free.indexOf(f),1);s.push(f);
+      }
+      shapes.push(s);
+    }
+    attempts++;
+  }while(shapes.some(s=>s.length<3)&&attempts<150);
+
+  // Add clearly marked extension cells. Their original-board coordinates are null,
+  // which lets the hint solver know they must be cut away before placement.
+  [...shapes].sort(()=>random()-.5).slice(0,settings.extensions).forEach(s=>{
+    const k=rnd(['x','y']),o=k==='x'?'y':'x',max=Math.max(...s.map(c=>c[k]));
+    const e=rnd(s.filter(c=>c[k]===max));
+    const len=settings.extraLength===2?(1+(random()*2|0)):1;
+    for(let i=1;i<=len;i++){
+      const extra={x:e.x,y:e.y,c:'',solutionX:null,solutionY:null,isExtension:true};
+      extra[k]=max+i;extra[o]=e[o];s.push(extra);
+    }
+  });
+
+  // Gradually introduce spare pieces only in later levels.
+  if(settings.spares>=1)shapes.push([{x:0,y:0},{x:1,y:0},{x:1,y:1}]);
+  if(settings.spares>=2)shapes.push([{x:0,y:0},{x:0,y:1},{x:0,y:2}]);
+
+  const off=random()*6|0;
+  pieces=shapes.sort(()=>random()-.5).map((shapeCells,i)=>make(shapeCells,(i+off)%6,true));
+  random=Math.random;
+
+  // Validate the blueprint: every crate cell must be covered once, and every
+  // generated extension must correspond to one available cut.
+  const blueprint=pieces.flatMap(p=>p.cells.filter(c=>Number.isInteger(c.solutionX)&&Number.isInteger(c.solutionY)).map(c=>`${c.solutionX},${c.solutionY}`));
+  const unique=new Set(blueprint);
+  const extensions=pieces.filter(p=>p.cells.some(c=>c.isExtension));
+  const allExtensionsHaveAValidSeam=extensions.every(p=>!!cutHintFor(p));
+  if(blueprint.length!==n*n||unique.size!==n*n||extensions.length!==settings.extensions||!allExtensionsHaveAValidSeam){
+    // Deterministic fallback avoids presenting a broken randomly-generated level.
+    build();return;
+  }
+  trayPlan=makeTrayPlan(pieces,cuts);
+  start=JSON.stringify(pieces);past=[];cutting=false;focus=null;fresh=-1;firstPlacement=false;hintMessage='';trayPageIndex=0;cleanupEpoch++;cleanupStarted=false;cleaning=false;cleanupFinished=false;completionShown=false;document.body.classList.remove('cleaning');clearHint();levelCutAllowance=cuts;
+  render();
+}
+
+const owner=(x,y)=>pieces.findIndex(p=>p.pos&&find(p.cells,x-p.pos[0],y-p.pos[1]));
+function shape(i,mood){
+  const p=pieces[i],[skin,inside,tex]=fruit[p.f],d=document.createElement('div');
+  d.className='piece';d.dataset.piece=i;
+  if(p.freshCut){d.classList.add('fresh-cut-fragment');d.style.setProperty('--split-x',(p.splitX||0)+'px');d.style.setProperty('--split-y',(p.splitY||0)+'px');}
+  p.cells.forEach(c=>{
+    const t=document.createElement('i');t.className=`tile fruit-${p.f}`;
+    Object.assign(t.dataset,{p:i,cx:c.x,cy:c.y});
+    t.style.gridArea=`${c.y+1}/${c.x+1}`;t.style.background=tex;
+    t.style.setProperty('--cut-flesh',inside);
+    t.style.setProperty('--juice-color',fruitJuice[p.f]);
+    t.style.setProperty('--juice-light',fruitJuiceLight[p.f]);
+    t.style.setProperty('--juice-dark',fruitJuiceDark[p.f]);
+    const sh=[],open={};
+    for(const[s,[x,y]]of Object.entries(dirs)){
+      if(find(p.cells,c.x+x,c.y+y))t.classList.add(s);
+      else{open[s]=1;sh.push(edge[s]+(c.c.includes(s)?inside:skin))}
+    }
+    t.style.boxShadow=sh.join();
+    const corners=[['t','l'],['t','r'],['b','r'],['b','l']];
+    t.style.borderRadius=corners.map(([a,b])=>open[a]&&open[b]&&!((c.c||'').includes(a)||(c.c||'').includes(b))?'18%':'2px').join(' ');
+    // A cut edge is a crisp, flat cross-section. Juice appears only during the slice animation.
+    for(const side of ['l','r','t','b'])if((c.c||'').includes(side)){
+      t.classList.add(`has-cut-${side}`);
+      const surface=document.createElement('span');surface.className=`cut-surface cut-${side}`;t.append(surface);
+      // Restore the persistent, fruit-coloured juice drip on the freshly exposed edge.
+      // Keep it as a sibling of the flat cut face so the falling droplet is never clipped.
+      const drip=document.createElement('span');drip.className=`juice-drip cut-${side}`;drip.setAttribute('aria-hidden','true');
+      drip.style.animationDelay=`-${((c.x*3+c.y*5+['l','r','t','b'].indexOf(side))%9)*0.11}s`;
+      t.append(drip);
+    }
+    if(cutting){
+      for(const side of ['r','b'])if(t.classList.contains(side)){
+        const guide=document.createElement('span');guide.className=`cut-guide cut-guide-${side}`;guide.setAttribute('aria-hidden','true');t.append(guide);
+      }
+    }
+    if(c.character){
+      t.classList.add('character-tile');
+      const art=document.createElement('img');
+      art.className='character-art';art.alt='';art.draggable=false;
+      art.src=`assets/character-${characterAssets[p.f]}-${characterMood(mood)}.png`;
+      t.append(art);
+    }
+    d.append(t);
+  });
+  return d;
+}
+const full=()=>pieces.reduce((s,p)=>s+(p.pos?p.cells.length:0),0)===n*n;
+const done=()=>full()&&pieces.every(p=>p.pos||p.gone)&&cleanupFinished;
+function loosePieceCompare(a,b){
+  const aw=Math.max(...a.cells.map(c=>c.x))+1,ah=Math.max(...a.cells.map(c=>c.y))+1;
+  const bw=Math.max(...b.cells.map(c=>c.x))+1,bh=Math.max(...b.cells.map(c=>c.y))+1;
+  return bw-aw||bh-ah||b.cells.length-a.cells.length;
+}
+function makeTrayPlan(sourcePieces=pieces,availableCuts=cuts){
+  const viewportWidth=document.documentElement.clientWidth||innerWidth;
+  const viewportHeight=(window.visualViewport&&window.visualViewport.height)||innerHeight;
+  const main=$('game-header')?.nextElementSibling;
+  const mainWidth=main?.clientWidth||viewportWidth;
+  const mainHeight=main?.clientHeight||viewportHeight;
+  const mainStyle=main?getComputedStyle(main):null;
+  const padTop=mainStyle?parseFloat(mainStyle.paddingTop)||4:4;
+  const padBottom=mainStyle?parseFloat(mainStyle.paddingBottom)||68:68;
+  const statusHeight=document.querySelector('.status-row')?.getBoundingClientRect().height||36;
+  const hintHeight=hintInfo?48:0;
+
+  // The crate outer frame is derived only from the phone viewport, never from
+  // the level number or tray contents. Every level therefore keeps the same
+  // physical crate footprint on a given device; only its grid cells change.
+  const boardSize=Math.floor(Math.min(mainWidth-12,350,viewportHeight*.405));
+  const frameBorder=viewportWidth<=370?10:12;
+  const boardCell=(boardSize-frameBorder*2)/n;
+  const trayWidth=Math.max(220,mainWidth-12);
+  const contentRoom=Math.max(0,mainHeight-padTop-padBottom);
+  const trayAvailable=Math.max(70,contentRoom-statusHeight-hintHeight-boardSize-12);
+
+  const active=(sourcePieces||[]).filter(p=>!p.pos&&!p.gone).slice();
+  const dimensions=active.map((p,index)=>({
+    w:Math.max(...p.cells.map(c=>c.x))+1,
+    h:Math.max(...p.cells.map(c=>c.y))+1,
+    index,
+    piece:p
+  }));
+  // Reserve one modest fragment footprint for each allowed cut so the tray
+  // does not suddenly resize when a piece is split later in the level.
+  for(let i=0;i<Math.max(0,availableCuts||0);i++)dimensions.push({w:3,h:2,index:dimensions.length,piece:null});
+
+  const comparators=[
+    (a,b)=>b.w-a.w||b.h-a.h||a.index-b.index,
+    (a,b)=>b.h-a.h||b.w-a.w||a.index-b.index,
+    (a,b)=>(b.w*b.h)-(a.w*a.h)||Math.max(b.w,b.h)-Math.max(a.w,a.h)||a.index-b.index,
+    (a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||(b.w*b.h)-(a.w*a.h)||a.index-b.index
+  ];
+  function measure(items,cell){
+    const gapX=7,gapY=4,rows=[];
+    let rowWidth=0,rowHeight=0;
+    for(const item of items){
+      const w=item.w*cell,h=item.h*cell;
+      if(rowWidth>0&&rowWidth+gapX+w>trayWidth){rows.push(rowHeight);rowWidth=0;rowHeight=0;}
+      rowWidth+=(rowWidth?gapX:0)+w;
+      rowHeight=Math.max(rowHeight,h);
+    }
+    if(rowWidth)rows.push(rowHeight);
+    return rows.reduce((sum,h)=>sum+h,0)+Math.max(0,rows.length-1)*gapY+6;
+  }
+
+  let chosen=null;
+  for(let cell=30;cell>=9;cell--){
+    let best={height:Infinity,order:0,items:null};
+    comparators.forEach((compare,order)=>{
+      const sorted=dimensions.slice().sort(compare);
+      const height=measure(sorted,cell);
+      if(height<best.height)best={height,order,items:sorted};
+    });
+    if(best.height<=trayAvailable){chosen={cell,height:best.height,order:best.order};break;}
+  }
+  if(!chosen){
+    const cell=9;
+    let best={height:Infinity,order:0};
+    comparators.forEach((compare,order)=>{const h=measure(dimensions.slice().sort(compare),cell);if(h<best.height)best={height:h,order};});
+    chosen={cell,height:best.height,order:best.order};
+  }
+  const sortedActive=active.sort(comparators[chosen.order]);
+  return{
+    cell:chosen.cell,
+    contentHeight:Math.min(trayAvailable,Math.max(24,chosen.height)),
+    boardSize,boardCell,frameBorder,
+    rows:[],
+    trayWidth,viewportWidth,viewportHeight,
+    guideHeight:hintHeight,
+    order:chosen.order,
+    compare:comparators[chosen.order],
+    active:sortedActive
+  };
+}
+function trayMetrics(){
+  if(!trayPlan)trayPlan=makeTrayPlan(pieces||[],cuts||0);
+  const active=pieces?pieces.filter(p=>!p.pos&&!p.gone).slice():[];
+  const originalOrder=new Map(active.map((p,index)=>[p,index]));
+  const dims=p=>({w:Math.max(...p.cells.map(c=>c.x))+1,h:Math.max(...p.cells.map(c=>c.y))+1,index:originalOrder.get(p)??0});
+  if(trayPlan.compare)active.sort((a,b)=>trayPlan.compare(dims(a),dims(b)));
+  // Keep the planned tray cell size stable for the whole level. Pieces are
+  // laid out loose in natural rows; no card, pagination, or horizontal scroller.
+  return {...trayPlan,active,pageItems:active,pageCount:1,pageSize:active.length,cols:0,visibleRows:0};
+}
+function calculateCellSize(metrics=trayMetrics()){
+  return metrics.boardCell;
+}
+
+function render(){
+  const wantedGuide=hintInfo?48:0;
+  if(!trayPlan||trayPlan.guideHeight!==wantedGuide)trayPlan=makeTrayPlan(pieces||[],cuts||0);
+  const metrics=trayMetrics();
+  trayCellSize=metrics.cell;
+  S=calculateCellSize(metrics);
+  const board=$('board'),tray=$('tray');board.innerHTML=tray.innerHTML='';
+  board.classList.remove('preview-valid','preview-invalid');
+  board.style.setProperty('--s',S+'px');
+  board.style.setProperty('--crate-size',metrics.boardSize+'px');
+  board.style.width=metrics.boardSize+'px';
+  board.style.height=metrics.boardSize+'px';
+  board.style.borderWidth=metrics.frameBorder+'px';
+  tray.style.setProperty('--s',metrics.cell+'px');
+  tray.style.setProperty('--tray-cell',metrics.cell+'px');
+  tray.style.setProperty('--tray-height',metrics.contentHeight+'px');
+  tray.style.height=metrics.contentHeight+'px';
+  tray.style.minHeight=metrics.contentHeight+'px';
+  tray.style.maxHeight=metrics.contentHeight+'px';
+  board.style.gridTemplate=`repeat(${n},${S}px)/repeat(${n},${S}px)`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const c=document.createElement('i');c.className='cell';c.style.gridArea=`${y+1}/${x+1}`;board.append(c);
+  }
+  // Render placed shapes first. Render loose fruit in the exact sorted order
+  // used by trayMetrics(), so the planned row packing and actual DOM layout match.
+  pieces.forEach((p,i)=>{
+    if(!p.pos)return;
+    const mood=p.hurt?'cry':done()?'win':p.emotion==='excited'?'excited':cutting?'scared':'happy';
+    const el=shape(i,mood);
+    el.style.gridArea=`${p.pos[1]+1}/${p.pos[0]+1}/span ${Math.max(...p.cells.map(c=>c.y))+1}/span ${Math.max(...p.cells.map(c=>c.x))+1}`;
+    el.style.pointerEvents='none';[...el.children].forEach(t=>t.style.pointerEvents='auto');
+    if(i===fresh)el.classList.add('pop');
+    board.append(el);
+  });
+  metrics.active.forEach(p=>{
+    const i=pieces.indexOf(p);
+    if(i>=0&&!p.pos&&!p.gone)tray.append(shape(i,p.hurt?'cry':cutting?'scared':'idle'));
+  });
+  if(hintState){
+    if(hintState.type==='place'){
+      const pieceEl=document.querySelector(`#tray .piece[data-piece="${hintState.i}"]`);
+      if(pieceEl){pieceEl.classList.add('hint-piece');}
+      const cells=[...board.children].slice(0,n*n);
+      hintState.cells.forEach(([x,y])=>{const cell=cells[y*n+x];if(cell)cell.classList.add('hint-target')});
+    }else if(hintState.type==='cut'){
+      const pieceEl=document.querySelector(`.piece[data-piece="${hintState.i}"]`);
+      if(pieceEl){pieceEl.classList.add('hint-piece');const tile=pieceEl.querySelector(`.tile[data-cx="${hintState.cx}"][data-cy="${hintState.cy}"]`);if(tile){tile.classList.add('hint-seam-target');tile.dataset.hintSide=hintState.side}}
+    }else if(hintState.type==='undo'){
+      $('undo').classList.add('hint-undo');
+      (hintState.blockers||[]).forEach(i=>{const blocker=document.querySelector(`#board .piece[data-piece="${i}"]`);if(blocker)blocker.classList.add('hint-blocker')});
+    }else if(hintState.type==='bin'){
+      $('bin').classList.add('hint-bin');
+      const pieceEl=document.querySelector(`#tray .piece[data-piece="${hintState.i}"]`);if(pieceEl)pieceEl.classList.add('hint-piece');
+    }
+  }
+  const guide=$('hint-guide');
+  if(hintInfo){
+    guide.hidden=false;$('hint-guide-icon').textContent=hintInfo.icon;
+    $('hint-guide-title').textContent=hintInfo.title;$('hint-guide-text').textContent=hintInfo.text;
+  }else guide.hidden=true;
+  document.body.classList.toggle('cutting',cutting);
+  document.body.classList.toggle('cleaning',cleaning);
+  const hasLeftoverFruit=pieces.some(p=>!p.pos&&!p.gone);
+  $('bin').classList.toggle('open',cleaning);$('bin').classList.toggle('ready',full()&&hasLeftoverFruit);
+  $('next').hidden=!done();$('next').textContent=level<50?'Next level':'Replay Level 1';
+  $('left').textContent=cuts;$('cut').disabled=!cuts||cleaning;$('hint').disabled=cleaning;$('undo').disabled=cleaning;$('reset').disabled=cleaning;
+  $('msg').textContent=done()?(level<50?'🎉 Level complete!':'🏆 All 50 levels complete!'):
+    cleaning?'🗑️ Sending the extra fruit to the bin...':
+    cutting?(hintState?.type==='cut'?'✂️ Tap the glowing cut line between the two blocks':'✂️ Tap directly on a glowing dotted join between two blocks'):
+    full()?'The crate is full! Watch the extra fruit get recycled.':
+    hintMessage||(!firstPlacement&&level===1?'Drag a fruit piece into the crate. Green = fits · Red = blocked':`Level ${level}/50 · Fill the crate · Cuts left: ${cuts}`);
+  fresh=-1;
+  if(focus)look(focus);
+  if(full()&&!cleanupStarted&&!cleanupFinished&&!cleaning){
+    cleanupStarted=true;const run=++cleanupEpoch;setTimeout(()=>{if(run===cleanupEpoch)startAutomaticCleanup(run)},180);
+  }
+}
+function finishLevelRewards(){
+  if(completionShown)return;completionShown=true;
+  const stars=sessionRestarts>0?1:sessionHints>0?2:3;
+  if(dailyChallenge){
+    dailyDone[dailyDateKey()]=Math.max(Number(dailyDone[dailyDateKey()]||0),stars);
+    try{localStorage.setItem('fruit-crate-daily-v1',JSON.stringify(dailyDone))}catch(e){}
+  }else{
+    highestUnlocked=Math.max(highestUnlocked,Math.min(50,level+1));
+    completedStars[level]=Math.max(Number(completedStars[level]||0),stars);
+    try{
+      localStorage.setItem('fruit-crate-unlocked-v2',String(highestUnlocked));
+      localStorage.setItem('fruit-crate-level-v2',String(Math.min(50,level+1)));
+      localStorage.setItem('fruit-crate-stars-v1',JSON.stringify(completedStars));
+    }catch(e){}
+  }
+  playSound('victory');splash(innerWidth/2,Math.max(90,innerHeight*.32),'#ffd34e');
+  vibrate([35,55,45]);
+  showLevelComplete(stars);
+}
+async function startAutomaticCleanup(run){
+  if(run!==cleanupEpoch||cleaning||cleanupFinished||!full())return;
+  cleaning=true;cutting=false;clearHint();hintMessage='';render();
+  const spareIds=pieces.map((p,i)=>({p,i})).filter(x=>!x.p.pos&&!x.p.gone).map(x=>x.i);
+  // Beginner levels can have no leftovers; skip an empty-bin animation entirely.
+  if(spareIds.length===0){
+    await wait(220);
+    if(run!==cleanupEpoch)return;
+    cleaning=false;cleanupFinished=true;render();finishLevelRewards();return;
+  }
+  const bin=$('bin');bin.classList.add('ready','open');playSound('binOpen');
+  await wait(520);
+  if(run!==cleanupEpoch)return;
+  for(let order=0;order<spareIds.length;order++){
+    if(run!==cleanupEpoch)return;
+    const i=spareIds[order],p=pieces[i];if(!p||p.pos||p.gone)continue;
+    const original=document.querySelector(`#tray .piece[data-piece="${i}"]`);
+    const binRect=bin.getBoundingClientRect();
+    if(original){
+      const rect=original.getBoundingClientRect();
+      const flyer=original?original.cloneNode(true):shape(i,'happy');
+      const trayRect=$('tray').getBoundingClientRect();
+      const startRect=original?rect:{left:trayRect.left+trayRect.width*.36,top:trayRect.top+trayRect.height*.40,width:Math.max(42,Math.min(88,p.cells.length*trayCellSize)),height:Math.max(42,Math.min(88,p.cells.length*trayCellSize))};
+      flyer.classList.add('cleanup-flyer');flyer.removeAttribute('id');
+      flyer.style.setProperty('--s',trayCellSize+'px');
+      flyer.style.left=startRect.left+'px';flyer.style.top=startRect.top+'px';
+      flyer.style.width=startRect.width+'px';flyer.style.height=startRect.height+'px';document.body.append(flyer);if(original)original.style.visibility='hidden';
+      const dx=binRect.left+binRect.width/2-(startRect.left+startRect.width/2);
+      const dy=binRect.top+36-(startRect.top+startRect.height/2);
+      try{
+        const animation=flyer.animate([
+          {transform:'translate(0px,0px) rotate(0deg) scale(1)',opacity:1,filter:'drop-shadow(0 6px 3px #0005)'},
+          {offset:.48,transform:`translate(${dx*.62}px,${dy*.62-28}px) rotate(250deg) scale(.72)`,opacity:1},
+          {transform:`translate(${dx}px,${dy}px) rotate(560deg) scale(.08)`,opacity:0,filter:'drop-shadow(0 0 12px #fff)'}
+        ],{duration:720,easing:'cubic-bezier(.2,.78,.22,1)',fill:'forwards'});
+        await animation.finished;
+      }catch(e){}
+      flyer.remove();
+    }
+    if(run!==cleanupEpoch)return;
+    p.gone=true;p.pos=null;render();
+    const r=bin.getBoundingClientRect();
+    splash(r.left+r.width/2,r.top+32,fruitJuice[p.f]);
+    playSound('binDrop',{gain:.88,rate:.94+(order%3)*.06});
+    if(order%2===0)setTimeout(()=>playSound('drip',{gain:.35,rate:1.05}),110);
+    await wait(190);
+  }
+  if(run!==cleanupEpoch)return;
+  await wait(260);bin.classList.remove('open');bin.classList.add('shake');playSound('binClose');
+  await wait(500);
+  if(run!==cleanupEpoch)return;
+  bin.classList.remove('shake');cleaning=false;cleanupFinished=true;render();
+  if(done())finishLevelRewards();
+}
+const remember=()=>past.push(JSON.stringify([pieces,cuts]));
+function scissorsSvg(prefix='scissors'){
+  return `<svg viewBox="0 0 100 72" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${prefix}Steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#e5edf1"/><stop offset=".7" stop-color="#9eafb9"/><stop offset="1" stop-color="#f8ffff"/></linearGradient>
+      <linearGradient id="${prefix}Red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff7668"/><stop offset=".35" stop-color="#ed3f36"/><stop offset="1" stop-color="#a71927"/></linearGradient>
+    </defs>
+    <g class="scissor-upper">
+      <path d="M40 35 L5 5 Q2 3 4 9 L31 40 Q35 44 40 38Z" fill="url(#${prefix}Steel)" stroke="#62727a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M9 9 L33 34" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M40 35 L58 15" stroke="#a9252c" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="70" cy="11" r="10.5" fill="url(#${prefix}Red)" stroke="#8f1d24" stroke-width="2"/>
+      <circle cx="70" cy="11" r="4.6" fill="#ffe8c9" stroke="#8f1d24" stroke-width="1.4"/>
+    </g>
+    <g class="scissor-lower">
+      <path d="M40 35 L5 67 Q2 69 4 63 L31 30 Q35 26 40 32Z" fill="url(#${prefix}Steel)" stroke="#62727a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M9 63 L33 36" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M40 35 L58 55" stroke="#a9252c" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="70" cy="59" r="10.5" fill="url(#${prefix}Red)" stroke="#8f1d24" stroke-width="2"/>
+      <circle cx="70" cy="59" r="4.6" fill="#ffe8c9" stroke="#8f1d24" stroke-width="1.4"/>
+    </g>
+    <circle cx="40" cy="35" r="5.2" fill="#f4c34d" stroke="#8a551c" stroke-width="1.8"/>
+    <circle cx="40" cy="35" r="1.6" fill="#fff5c4"/>
+  </svg>`;
+}
+function playSlice(root,t,side,fruitIndex,p,cx,cy,line,k){
+  const vertical=k==='x',pairs=[];
+  for(const c of p.cells){
+    if(vertical&&c.x===line-1){const other=find(p.cells,line,c.y);if(other)pairs.push([c,other]);}
+    else if(!vertical&&c.y===line-1){const other=find(p.cells,c.x,line);if(other)pairs.push([c,other]);}
+  }
+  const tileRect=c=>{
+    const el=root&&root.querySelector(`.tile[data-cx="${c.x}"][data-cy="${c.y}"]`);
+    return el?el.getBoundingClientRect():null;
+  };
+  const bounds=[];
+  for(const [a,b] of pairs){const ra=tileRect(a),rb=tileRect(b);if(ra&&rb)bounds.push([ra,rb]);}
+  const fallback=t.getBoundingClientRect();
+  let x,y,top,bottom,left,right;
+  if(vertical&&bounds.length){
+    x=bounds.reduce((sum,[a,b])=>sum+(a.right+b.left)/2,0)/bounds.length;
+    top=Math.min(...bounds.flatMap(([a,b])=>[a.top,b.top]));bottom=Math.max(...bounds.flatMap(([a,b])=>[a.bottom,b.bottom]));y=(top+bottom)/2;
+  }else if(!vertical&&bounds.length){
+    y=bounds.reduce((sum,[a,b])=>sum+(a.bottom+b.top)/2,0)/bounds.length;
+    left=Math.min(...bounds.flatMap(([a,b])=>[a.left,b.left]));right=Math.max(...bounds.flatMap(([a,b])=>[a.right,b.right]));x=(left+right)/2;
+  }else{
+    x=vertical?(side==='r'?fallback.right:fallback.left):fallback.left+fallback.width/2;
+    y=vertical?fallback.top+fallback.height/2:(side==='b'?fallback.bottom:fallback.top);
+    top=fallback.top;bottom=fallback.bottom;left=fallback.left;right=fallback.right;
+  }
+  const juice=fruitJuice[fruitIndex];
+  // Thin, sharp line exactly where the two rows/columns meet (not a rounded capsule).
+  const mark=document.createElement('i');mark.className=`slice-mark ${vertical?'vertical':'horizontal'}`;mark.style.setProperty('--juice-color',juice);
+  if(vertical){mark.style.left=(x-1.5)+'px';mark.style.top=(top+1)+'px';mark.style.height=Math.max(18,bottom-top-2)+'px';}
+  else{mark.style.left=(left+1)+'px';mark.style.top=(y-1.5)+'px';mark.style.width=Math.max(18,right-left-2)+'px';}
+  document.body.append(mark);mark.addEventListener('animationend',()=>mark.remove(),{once:true});
+  // Familiar red-handled scissors sweep directly along the highlighted seam.
+  const span=vertical?Math.max(24,bottom-top):Math.max(24,right-left);
+  const scissorWidth=56,scissorHeight=42,travel=Math.max(0,span-scissorWidth*.52);
+  const scissors=document.createElement('span');scissors.className='slice-scissors';
+  scissors.style.width=scissorWidth+'px';scissors.style.height=scissorHeight+'px';
+  scissors.innerHTML=scissorsSvg('sliceAction');
+  if(vertical){
+    const startTop=top-scissorWidth*.18;
+    scissors.style.left=(x-scissorHeight/2)+'px';scissors.style.top=startTop+'px';
+    document.body.append(scissors);
+    scissors.animate([
+      {transform:'rotate(90deg) translate(0px,0px) scale(.82)',opacity:0},
+      {offset:.12,transform:'rotate(90deg) translate(0px,0px) scale(1)',opacity:1},
+      {offset:.86,transform:`rotate(90deg) translate(${travel}px,0px) scale(1)`,opacity:1},
+      {transform:`rotate(90deg) translate(${travel}px,0px) scale(.92)`,opacity:0}
+    ],{duration:680,easing:'cubic-bezier(.28,.06,.24,1)',fill:'forwards'}).finished.catch(()=>{}).finally(()=>scissors.remove());
+  }else{
+    const startLeft=left-scissorWidth*.22;
+    scissors.style.left=startLeft+'px';scissors.style.top=(y-scissorHeight/2)+'px';
+    document.body.append(scissors);
+    scissors.animate([
+      {transform:'translate(0px,0px) scale(.82)',opacity:0},
+      {offset:.12,transform:'translate(0px,0px) scale(1)',opacity:1},
+      {offset:.86,transform:`translate(${travel}px,0px) scale(1)`,opacity:1},
+      {transform:`translate(${travel}px,0px) scale(.92)`,opacity:0}
+    ],{duration:680,easing:'cubic-bezier(.28,.06,.24,1)',fill:'forwards'}).finished.catch(()=>{}).finally(()=>scissors.remove());
+  }
+  // A handful of small droplets in the matching fruit colour; no permanent hanging drips.
+  for(let j=0;j<8;j++){
+    const drop=document.createElement('i');drop.className='cut-juice-particle';drop.style.setProperty('--juice-color',juice);drop.style.setProperty('--juice-light',fruitJuiceLight[fruitIndex]);
+    const along=(j/7)*span;
+    drop.style.left=(vertical?x+(j%2?4:-4):left+along)+'px';
+    drop.style.top=(vertical?top+along:y+(j%2?4:-4))+'px';
+    document.body.append(drop);drop.animate([{transform:'translate(0,0) scale(.45)',opacity:0},{offset:.25,transform:'translate(0,-2px) scale(1)',opacity:1},{transform:`translate(${(j%2?1:-1)*(5+(j%3)*3)}px,${8+(j%4)*3}px) scale(.45)`,opacity:0}],{duration:420+(j%3)*80,delay:j*22,easing:'ease-out'}).finished.catch(()=>{}).finally(()=>drop.remove());
+  }
+  return{x,y};
+}
+function showScissorsCursor(x,y){
+  let cursor=$('scissors-cursor');
+  if(!cursor){
+    cursor=document.createElement('span');cursor.id='scissors-cursor';cursor.className='scissors-cursor';
+    cursor.innerHTML=scissorsSvg('scissorsCursor');document.body.append(cursor);
+  }
+  if(Number.isFinite(x)&&Number.isFinite(y)){
+    cursor.style.left=(x+8)+'px';cursor.style.top=(y-20)+'px';
+  }else{
+    const piece=document.querySelector('#tray .piece');
+    const r=(piece||$('tray')).getBoundingClientRect();
+    cursor.style.left=Math.max(8,Math.min(innerWidth-58,r.left+r.width*.60-25))+'px';
+    cursor.style.top=Math.max($('game-header').getBoundingClientRect().bottom+4,r.top-30)+'px';
+  }
+}
+function snip(t,e){
+  const i=+t.dataset.p,p=pieces[i];
+  if(!p||p.gone)return false;
+  if(!cuts){hintMessage='No cuts left in this level. Use Undo or Restart to try again.';render();return false}
+  const cx=+t.dataset.cx,cy=+t.dataset.cy,r=t.getBoundingClientRect();
+  const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  const nearest=Object.entries({l:fx,r:1-fx,t:fy,b:1-fy}).filter(([side])=>find(p.cells,cx+dirs[side][0],cy+dirs[side][1])).sort((a,b)=>a[1]-b[1])[0];
+  const side=nearest&&nearest[1]<=.38?nearest[0]:null;
+  if(!side){hintMessage='Tap the bright dotted line where two fruit blocks touch.';render();return false}
+  const before=JSON.stringify([pieces,cuts]),oldPos=p.pos?[...p.pos]:null;
+  const k=side==='l'||side==='r'?'x':'y',line=(k==='x'?cx:cy)+(side==='r'||side==='b'?1:0);
+  const cutRoot=t.closest('.piece');
+  const cutPoint=playSlice(cutRoot,t,side,p.f,p,cx,cy,line,k);
+  const dx=k==='x'?1:0,dy=k==='y'?1:0;
+  const cells=p.cells.map(c=>({...c,c:c.c+(c[k]===line-1&&find(p.cells,c.x+dx,c.y+dy)?(k==='x'?'r':'b'):c[k]===line&&find(p.cells,c.x-dx,c.y-dy)?(k==='x'?'l':'t'):'')}));
+  const left=new Set(cells),parts=[];
+  for(const first of [...left]){
+    if(!left.has(first))continue;
+    left.delete(first);const part=[first];
+    for(let q=0;q<part.length;q++){
+      const a=part[q];
+      for(const b of [...left]){
+        if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1&&(a[k]<line)===(b[k]<line)){
+          part.push(b);left.delete(b);
+        }
+      }
+    }
+    const minX=Math.min(...part.map(c=>c.x)),minY=Math.min(...part.map(c=>c.y));
+    const q=make(part,p.f);q.hurt=true;q.freshCut=true;
+    const beforeCut=part.every(c=>c[k]<line);
+    q.splitX=k==='x'?(beforeCut?-12:12):0;
+    q.splitY=k==='y'?(beforeCut?-12:12):0;
+    if(oldPos)q.pos=[oldPos[0]+minX,oldPos[1]+minY];
+    parts.push(q);
+  }
+  if(parts.length<2)return false;
+  pieces.splice(i,1,...parts);cuts--;trayPageIndex=0;cutting=false;$('scissors-cursor')?.remove();focus={x:e.clientX,y:e.clientY};hintMessage='Nice cut! Place the separated fruit pieces in the crate.';
+  past.push(before);
+  splash(cutPoint.x,cutPoint.y,fruitJuice[p.f]);
+  playSound('snip',{gain:.9});setTimeout(()=>playSound('slice',{gain:.92}),85);setTimeout(()=>playSound('splash',{gain:.72}),260);setTimeout(()=>playSound('drip',{gain:.3}),520);
+  vibrate(60);
+  render();
+  setTimeout(()=>{parts.forEach(q=>delete q.hurt);if(!drag)render()},1500);
+  return true;
+}
+// Calculate both the target cells and whether the complete piece can fit there.
+function target(e){
+  const p=pieces[drag.i],first=$('board').firstElementChild;
+  if(!first)return{at:[0,0],valid:false};
+  const o=first.getBoundingClientRect();
+  const left=e.clientX-drag.gx*drag.cellSize,top=e.clientY-drag.gy*drag.cellSize-drag.lift;
+  drag.el.style.left=left+'px';drag.el.style.top=top+'px';
+  const at=[Math.round((left-o.left)/S),Math.round((top-o.top)/S)];
+  const inBounds=p.cells.every(c=>c.x+at[0]>=0&&c.y+at[1]>=0&&c.x+at[0]<n&&c.y+at[1]<n);
+  const noOverlap=p.cells.every(c=>{const w=owner(c.x+at[0],c.y+at[1]);return w<0||w===drag.i});
+  return{at,valid:inBounds&&noOverlap};
+}
+function preview(result){
+  const board=$('board'),cells=[...board.children].slice(0,n*n),p=drag&&pieces[drag.i];
+  cells.forEach((el,j)=>{
+    const x=j%n,y=Math.floor(j/n);
+    const hit=!!result&&p.cells.some(c=>c.x+result.at[0]===x&&c.y+result.at[1]===y);
+    el.classList.toggle('pre',hit&&result.valid);
+    el.classList.toggle('bad',hit&&!result.valid);
+  });
+  board.classList.toggle('preview-valid',!!result&&result.valid);
+  board.classList.toggle('preview-invalid',!!result&&!result.valid);
+  if(drag){
+    drag.el.classList.toggle('fits',!!result&&result.valid);
+    drag.el.classList.toggle('blocked',!!result&&!result.valid);
+    const face=drag.el.querySelector('.face');
+    if(face){face.classList.toggle('happy',!!result&&result.valid);face.classList.toggle('scared',!result||!result.valid);}
+    const art=drag.el.querySelector('.character-art');
+    if(art){const fruitIndex=pieces[drag.i].f;art.src=`assets/character-${characterAssets[fruitIndex]}-${result&&result.valid?'happy':'scared'}.png`;}
+  }
+}
+function solutionPlacementInfo(piece){
+  if(!piece.cells.length||piece.cells.some(c=>!Number.isInteger(c.solutionX)||!Number.isInteger(c.solutionY)))return null;
+  const first=piece.cells[0],at=[first.solutionX-first.x,first.solutionY-first.y];
+  const aligned=piece.cells.every(c=>c.solutionX-c.x===at[0]&&c.solutionY-c.y===at[1]);
+  if(!aligned)return null;
+  const cells=piece.cells.map(c=>[c.x+at[0],c.y+at[1]]);
+  const inBounds=cells.every(([x,y])=>x>=0&&y>=0&&x<n&&y<n);
+  const clear=inBounds&&cells.every(([x,y])=>owner(x,y)<0);
+  return{at,cells,inBounds,clear};
+}
+function solutionPlacementFor(piece){
+  const info=solutionPlacementInfo(piece);
+  return info&&info.inBounds&&info.clear?{at:info.at,cells:info.cells}:null;
+}
+function isCrateCell(c){return Number.isInteger(c.solutionX)&&Number.isInteger(c.solutionY)&&c.solutionX>=0&&c.solutionY>=0&&c.solutionX<n&&c.solutionY<n}
+function cutHintFor(piece){
+  const core=piece.cells.filter(isCrateCell),extra=piece.cells.filter(c=>!isCrateCell(c));
+  if(!core.length||!extra.length)return null;
+  const candidates=[];
+  // A useful seam must split all original crate cells from all extension cells.
+  for(const axis of ['x','y']){
+    const lines=new Set();
+    for(const c of piece.cells){
+      if(piece.cells.some(q=>q[axis]===c[axis]+1&&Math.abs((axis==='x'?q.y-c.y:q.x-c.x))===0))lines.add(c[axis]+1);
+    }
+    for(const line of lines){
+      const a=piece.cells.filter(c=>c[axis]<line),b=piece.cells.filter(c=>c[axis]>=line);
+      if(!a.length||!b.length)continue;
+      const aCore=a.every(isCrateCell),aExtra=a.every(c=>!isCrateCell(c));
+      const bCore=b.every(isCrateCell),bExtra=b.every(c=>!isCrateCell(c));
+      if(!((aCore&&bExtra)||(aExtra&&bCore)))continue;
+      const coreSide=aCore?'a':'b';let seam=null;
+      for(const c of (coreSide==='a'?a:b)){
+        const nx=c.x+(axis==='x'?1:0),ny=c.y+(axis==='y'?1:0);
+        const other=find(piece.cells,nx,ny);
+        if(other&&(!isCrateCell(other))){seam={cx:c.x,cy:c.y,side:axis==='x'?'r':'b'};break}
+      }
+      if(!seam){
+        for(const c of (coreSide==='a'?b:a)){
+          const nx=c.x-(axis==='x'?1:0),ny=c.y-(axis==='y'?1:0);
+          const other=find(piece.cells,nx,ny);
+          if(other&&isCrateCell(other)){seam={cx:c.x,cy:c.y,side:axis==='x'?'l':'t'};break}
+        }
+      }
+      if(seam)candidates.push({...seam,score:extra.length*100+Math.abs(core.length-extra.length)});
+    }
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  return candidates[0]||null;
+}
+
+function hintActionForState(statePieces,stateCuts){
+  const blockersFor=(cells)=>[...new Set(cells.map(([x,y])=>statePieces.findIndex(q=>q.pos&&!q.gone&&find(q.cells,x-q.pos[0],y-q.pos[1]))).filter(i=>i>=0))];
+  const placements=[],blockedTargets=[];
+  statePieces.forEach((p,i)=>{
+    if(p.pos||p.gone||!p.cells.length||p.cells.some(c=>!Number.isInteger(c.solutionX)||!Number.isInteger(c.solutionY)))return;
+    const first=p.cells[0],at=[first.solutionX-first.x,first.solutionY-first.y];
+    if(!p.cells.every(c=>c.solutionX-c.x===at[0]&&c.solutionY-c.y===at[1]))return;
+    const cells=p.cells.map(c=>[c.x+at[0],c.y+at[1]]);
+    const inBounds=cells.every(([x,y])=>x>=0&&y>=0&&x<n&&y<n);
+    if(!inBounds)return;
+    const blockers=blockersFor(cells);
+    if(!blockers.length)placements.push({type:'place',i,at,cells,size:p.cells.length});
+    else blockedTargets.push({i,at,cells,blockers,size:p.cells.length});
+  });
+  placements.sort((a,b)=>b.size-a.size);
+  if(placements.length)return placements[0];
+  // If a player-placed piece covers a required solution cell, explain that first.
+  // Do not recommend cutting another fruit while the real problem is a blocked placement.
+  if(blockedTargets.length){
+    blockedTargets.sort((a,b)=>a.blockers.length-b.blockers.length||b.size-a.size);
+    return{type:'blocked',...blockedTargets[0]};
+  }
+  if(stateCuts>0){
+    const cutsList=[];
+    statePieces.forEach((p,i)=>{if(p.pos||p.gone)return;const seam=cutHintFor(p);if(seam)cutsList.push({type:'cut',i,...seam,size:p.cells.length});});
+    cutsList.sort((a,b)=>a.score-b.score||b.size-a.size);
+    if(cutsList.length)return cutsList[0];
+  }
+  if(statePieces.some(p=>p.pos&&!p.gone))return{type:'blocked',blockers:[]};
+  return stateCuts<=0?{type:'no-cuts'}:{type:'blocked',blockers:[]};
+}
+function revealTrayPiece(pieceIndex){
+  // All remaining fruit pieces are always visible in the loose tray.
+  return pieces[pieceIndex]&&!pieces[pieceIndex].pos&&!pieces[pieceIndex].gone;
+}
+function showHint(){
+  $('hand')?.remove();clearHint();$('scissors-cursor')?.remove();hintMessage='';sessionHints++;
+  if(done()){hintMessage='The crate is complete! Tap Next Level.';render();return;}
+  if(full()){
+    const spare=pieces.findIndex(p=>!p.pos&&!p.gone);
+    if(spare>=0){hintState={type:'bin',i:spare};hintInfo={icon:'🗑️',title:'THE BIN COLLECTS THE EXTRAS',text:'Fill the crate. The leftover fruit flies into the bin automatically.'};hintMessage='The bin will collect the leftovers automatically.';}
+    render();return;
+  }
+  const action=hintActionForState(pieces,cuts);
+  if(action?.type==='place'){
+    revealTrayPiece(action.i);
+    hintState={type:'place',i:action.i,at:action.at,cells:action.cells};
+    hintInfo={icon:'🟢',title:'PLACE THIS PIECE',text:'Drag the glowing fruit onto the green squares.'};
+    hintMessage='Drag the glowing fruit to the green squares.';cutting=false;render();playSound('click',{gain:.5});return;
+  }
+  if(action?.type==='cut'){
+    revealTrayPiece(action.i);
+    hintState={type:'cut',i:action.i,cx:action.cx,cy:action.cy,side:action.side};
+    hintInfo={icon:'✂️',title:'TAP THE DOTTED JOIN',text:'Tap the bright dashed join between the two blocks. The scissors will snip right along that line.'};
+    hintMessage='Tap the glowing join between the two blocks.';cutting=true;render();showScissorsCursor();positionCutHintPointer();setTimeout(positionCutHintPointer,360);playSound('click',{gain:.5});return;
+  }
+  // Search previous snapshots before telling the player to undo. Give an exact undo count.
+  let undoCount=0,restoreAction=null;
+  for(let j=past.length-1;j>=0;j--){
+    try{
+      const snap=JSON.parse(past[j]),statePieces=snap[0],stateCuts=snap[1];
+      const candidate=hintActionForState(statePieces,stateCuts);
+      if(candidate&&candidate.type!=='blocked'&&candidate.type!=='no-cuts'){
+        undoCount=past.length-j;restoreAction=candidate;break;
+      }
+    }catch(e){}
+  }
+  if(undoCount){
+    hintState={type:'undo',count:undoCount,blockers:action?.blockers||[]};
+    hintInfo={icon:'↩️',title:`UNDO ${undoCount} ${undoCount===1?'MOVE':'MOVES'}`,text:`A placed piece is covering the next correct spot. Tap Undo ${undoCount} ${undoCount===1?'time':'times'}, then tap Hint again.`};
+    hintMessage=`Undo ${undoCount} ${undoCount===1?'move':'moves'} to clear the blocked space.`;
+    render();$('undo').classList.add('hint-undo');playSound('click',{gain:.45});return;
+  }
+  if(action?.type==='no-cuts'){
+    hintInfo={icon:'✂️',title:'NO CUTS LEFT',text:'Undo a previous cut or restart to restore this level’s cuts.'};hintMessage='No cuts left. Undo a cut or restart this level.';
+  }else{
+    hintInfo={icon:'↩️',title:'CLEAR THE BLOCKED SPOT',text:'A fruit is covering the next correct space. Use Undo to remove the last move, then tap Hint again.'};hintMessage='Undo the last placement that covers the glowing target.';
+  }
+  render();
+}
+
+function clearHint(){
+  hintState=null;hintInfo=null;
+  $('bin').classList.remove('hint-bin');$('undo').classList.remove('hint-undo');
+  $('hint-pointer')?.remove();$('scissors-cursor')?.remove();
+  document.querySelectorAll('.hint-piece,.hint-target,.hint-seam-target,.hint-blocker').forEach(el=>el.classList.remove('hint-piece','hint-target','hint-seam-target','hint-blocker'));
+  const guide=$('hint-guide');if(guide)guide.hidden=true;
+}
+function positionCutHintPointer(){
+  $('hint-pointer')?.remove();
+  if(!hintState||hintState.type!=='cut')return;
+  const pieceEl=document.querySelector(`.piece[data-piece="${hintState.i}"]`);
+  const tile=pieceEl?.querySelector(`.tile[data-cx="${hintState.cx}"][data-cy="${hintState.cy}"]`);
+  if(!tile)return;
+  const r=tile.getBoundingClientRect();let x=r.left+r.width/2,y=r.top+r.height/2;
+  if(hintState.side==='l')x=r.left+2; if(hintState.side==='r')x=r.right-2;
+  if(hintState.side==='t')y=r.top+2; if(hintState.side==='b')y=r.bottom-2;
+  const pointer=document.createElement('div');pointer.id='hint-pointer';pointer.className='hint-pointer';
+  const arrow={l:'←',r:'→',t:'↑',b:'↓'}[hintState.side]||'↓';
+  pointer.innerHTML=`<span>CUT HERE</span><b>✂️</b><i>${arrow}</i>`; 
+  pointer.style.left=Math.max(8,Math.min(innerWidth-82,x-40))+'px';
+  pointer.style.top=Math.max(66,y-64)+'px';
+  document.body.append(pointer);
+}
+function showHandHint(){
+  if(level!==1||firstPlacement||$('hand')||!$('tray').firstElementChild)return;
+  const h=document.createElement('div');h.id='hand';h.innerHTML=POINT;document.body.append(h);
+  const a=mid($('tray').firstElementChild),b=mid($('board'));
+  h.animate([{left:a.x+'px',top:a.y+'px'},{left:b.x+'px',top:b.y+'px'}],{duration:1750,iterations:Infinity,easing:'ease-in-out'});
+}
+// ---------- Stage B app flow ----------
+const APP_SCREENS=['splash-screen','loading-screen','main-menu','level-map-screen','level-intro-screen','level-complete-screen','howto-screen','credits-screen','pause-screen'];
+function showAppScreen(id){
+  APP_SCREENS.forEach(name=>{const el=$(name);if(el)el.hidden=name!==id;});
+  if(id==='main-menu')document.body.classList.remove('playing');
+  if(['level-intro-screen','howto-screen','credits-screen','level-map-screen'].includes(id))document.body.classList.remove('playing');
+  if(id==='level-complete-screen'||id==='pause-screen')document.body.classList.add('playing');
+  if(id==='splash-screen'||id==='loading-screen'||id==='main-menu'){ $('audio-panel').hidden=true;document.body.classList.remove('menu-settings-open');}
+}
+function savedContinueLevel(){
+  let saved=1;try{saved=Math.max(1,Math.min(50,Number(localStorage.getItem('fruit-crate-level-v2')||highestUnlocked)||1));}catch(e){}
+  return Math.max(1,Math.min(highestUnlocked,saved));
+}
+function openMainMenu(){
+  dailyChallenge=false;selectedLevel=savedContinueLevel();
+  $('menu-progress').textContent=`LEVEL ${selectedLevel} / 50`;
+  
+  showAppScreen('main-menu');
+  startBackgroundMusic();
+}
+function openLevelMap(){
+  const grid=$('level-grid');grid.innerHTML='';
+  let starTotal=0;Object.values(completedStars).forEach(v=>starTotal+=Number(v)||0);
+  $('map-stars').textContent=starTotal;$('map-unlocked').textContent=highestUnlocked;$('map-progress').textContent=`${Math.min(50,highestUnlocked)} / 50`;
+  const nodeStep=88,nodeTop=44,nodeSize=innerWidth<=360?54:62,mapHeight=nodeTop+49*nodeStep+nodeSize;
+  grid.innerHTML='';grid.style.height='68svh';
+  const world=document.createElement('div');world.className='map-world';world.style.height=mapHeight+'px';world.style.width='100%';world.style.position='relative';grid.append(world);
+  // Raised, soft-edged landscape islands sit behind the winding level trail.
+  const islands=[
+    {x:17,y:270,w:118,h:66,c:'mint'},{x:84,y:470,w:112,h:62,c:'peach'},
+    {x:18,y:690,w:122,h:64,c:'lime'},{x:83,y:910,w:116,h:62,c:'mint'},
+    {x:18,y:1130,w:124,h:66,c:'peach'},{x:84,y:1350,w:118,h:64,c:'lime'},
+    {x:17,y:1570,w:122,h:64,c:'mint'},{x:84,y:1790,w:118,h:62,c:'peach'},
+    {x:18,y:2010,w:124,h:66,c:'lime'},{x:83,y:2230,w:118,h:64,c:'mint'},
+    {x:18,y:2450,w:124,h:66,c:'peach'},{x:84,y:2670,w:118,h:64,c:'lime'},
+    {x:17,y:2890,w:124,h:66,c:'mint'},{x:84,y:3110,w:118,h:64,c:'peach'},
+    {x:18,y:3330,w:124,h:66,c:'lime'},{x:83,y:3550,w:118,h:64,c:'mint'},
+    {x:18,y:3770,w:124,h:66,c:'peach'},{x:84,y:3990,w:118,h:64,c:'lime'},
+    {x:18,y:4210,w:124,h:66,c:'mint'}
+  ];
+  islands.forEach(item=>{const el=document.createElement('span');el.className='map-island '+item.c;el.style.left=item.x+'%';el.style.top=item.y+'px';el.style.width=item.w+'px';el.style.height=item.h+'px';world.append(el)});
+  const points=[];
+  for(let i=0;i<50;i++){
+    const x=50+36*Math.sin(i*.58-Math.PI/2);
+    const y=nodeTop+i*nodeStep;
+    points.push({x,y});
+  }
+  const pathParts=[];
+  points.forEach((p,i)=>{if(i===0){pathParts.push(`M ${p.x} ${p.y}`);return;}const prev=points[i-1],midY=(prev.y+p.y)/2;pathParts.push(`C ${prev.x} ${midY}, ${p.x} ${midY}, ${p.x} ${p.y}`);});
+  const path=document.createElementNS('http://www.w3.org/2000/svg','svg');path.setAttribute('viewBox',`0 0 100 ${mapHeight}`);path.setAttribute('preserveAspectRatio','none');path.setAttribute('class','map-winding-path');path.setAttribute('aria-hidden','true');
+  path.innerHTML=`<path d="${pathParts.join(' ')}" fill="none" stroke="#357c47" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathParts.join(' ')}" fill="none" stroke="#f6cf75" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathParts.join(' ')}" fill="none" stroke="#fff6cd" stroke-width="1.35" stroke-dasharray="1.4 3.4" stroke-linecap="round"/>`;
+  world.append(path);
+  const scenery=[
+    {x:7,y:128,icon:'🌳'},{x:93,y:210,icon:'🍭'},{x:7,y:390,icon:'🍄'},
+    {x:93,y:565,icon:'🌼'},{x:7,y:740,icon:'🍬'},{x:93,y:915,icon:'🌲'},
+    {x:7,y:1090,icon:'🍄'},{x:93,y:1265,icon:'🍭'},{x:7,y:1440,icon:'🌳'},
+    {x:93,y:1615,icon:'🌼'},{x:7,y:1790,icon:'🍬'},{x:93,y:1965,icon:'🌲'},
+    {x:7,y:2140,icon:'🍄'},{x:93,y:2315,icon:'🍭'},{x:7,y:2490,icon:'🌳'},
+    {x:93,y:2665,icon:'🌼'},{x:7,y:2840,icon:'🍬'},{x:93,y:3015,icon:'🌲'},
+    {x:7,y:3190,icon:'🍄'},{x:93,y:3365,icon:'🍭'},{x:7,y:3540,icon:'🌳'},
+    {x:93,y:3715,icon:'🌼'},{x:7,y:3890,icon:'🍬'},{x:93,y:4065,icon:'🌲'},
+    {x:7,y:4240,icon:'🍄'}
+  ];
+  scenery.forEach(item=>{const el=document.createElement('span');el.className='map-landmark';el.textContent=item.icon;el.style.left=item.x+'%';el.style.top=item.y+'px';world.append(el)});
+  for(let i=1;i<=50;i++){
+    const unlocked=i<=highestUnlocked,stars=Number(completedStars[i]||0),point=points[i-1],b=document.createElement('button');
+    b.type='button';b.className='level-button'+(unlocked?' unlocked':' locked')+(stars?' completed':'')+(i===savedContinueLevel()?' current':'')+([10,20,30,40,50].includes(i)?' milestone':'');
+    b.style.left=point.x+'%';b.style.top=point.y+'px';b.style.width=nodeSize+'px';b.style.height=nodeSize+'px';
+    b.dataset.level=i;b.disabled=!unlocked;b.setAttribute('aria-label',unlocked?`Level ${i}${stars?`, ${stars} stars`:''}`:`Level ${i}, locked`);
+    const badge=[10,20,30,40,50].includes(i)?({10:'🍓',20:'🍊',30:'🍇',40:'🍏',50:'🏆'}[i]):'';
+    b.innerHTML=`<span class="level-number">${unlocked?i:'🔒'}</span>${badge?`<i class="milestone-fruit">${badge}</i>`:''}${stars?`<i class="level-star">${'★'.repeat(stars)}</i>`:''}`;
+    if(unlocked)b.addEventListener('click',()=>{playSound('click',{gain:.45});openLevelIntro(i)});
+    world.append(b);
+  }
+  showAppScreen('level-map-screen');
+  const currentNode=world.querySelector(`[data-level="${savedContinueLevel()}"]`);
+  if(currentNode)requestAnimationFrame(()=>{grid.scrollTop=Math.max(0,currentNode.offsetTop-grid.clientHeight*.52)});
+}
+function levelDescription(l,settings){
+  if(l<=5)return 'A tiny crate and simple shapes. Learn to drag fruit into the empty spaces.';
+  if(l<=8)return 'Your first easy cut. One short extra block can be sliced away.';
+  if(l<=12)return 'A slightly larger crate, but no cutting is needed yet.';
+  if(l<=20)return 'Practise careful placement and one or two simple cuts.';
+  if(l<=30)return 'More shapes and a few extra blocks. Take your time.';
+  if(l<=40)return 'Larger crates and longer shapes. Plan each placement.';
+  return 'A bigger fruit puzzle with a few tricky cuts.';
+}
+function openLevelIntro(l,mode='normal'){
+  dailyChallenge=mode==='daily';
+  selectedLevel=Math.max(1,Math.min(50,Number(l)||1));
+  if(selectedLevel>highestUnlocked)return;
+  const cfg=LEVEL_SETTINGS[selectedLevel-1];
+  $('intro-level').textContent=dailyChallenge?`DAILY CHALLENGE · LEVEL ${selectedLevel}`:`LEVEL ${selectedLevel}`;
+  $('intro-title').textContent=dailyChallenge?'Today’s Fresh Puzzle':selectedLevel<=3?'Easy does it!':selectedLevel<=10?'Ready for a little snip?':selectedLevel<=30?'A fresh crate challenge':'Think like a fruit master!';
+  $('intro-description').textContent=dailyChallenge?'A special daily layout, freshly shuffled for today. Complete it for a daily star reward.':levelDescription(selectedLevel,cfg);
+  document.querySelector('.intro-kicker').textContent=dailyChallenge?'DAILY PUZZLE':'LEVEL DETAILS';
+  $('intro-board').textContent=`${cfg.size} × ${cfg.size}`;$('intro-cuts').textContent=String(cfg.extensions);
+  showAppScreen('level-intro-screen');
+}
+function startSelectedLevel(){
+  level=selectedLevel;sessionHints=0;sessionRestarts=0;completionShown=false;
+  if(!dailyChallenge){try{localStorage.setItem('fruit-crate-level-v2',String(level))}catch(e){}}
+  showAppScreen('');document.body.classList.add('playing');
+  $('audio-panel').hidden=true;build();startBackgroundMusic();
+  if(!tutorialSeen&&level===1)openTutorial();else showHandHint();
+}
+function showLevelComplete(stars){
+  $('complete-level-title').textContent=dailyChallenge?'Daily challenge cleared!':level===50?'You finished all 50 levels!':`Level ${level} cleared!`;
+  $('complete-level-number').textContent=String(level);
+  $('complete-cuts-used').textContent=String(Math.max(0,levelCutAllowance-cuts));
+  $('complete-hints-used').textContent=String(sessionHints);
+  $('complete-stars').innerHTML=[1,2,3].map(n=>`<span class="${n<=stars?'':'dim'}">★</span>`).join('');
+  $('complete-stars').setAttribute('aria-label',`${stars} out of 3 stars`);
+  $('complete-rating').textContent=stars===3?'Amazing!':stars===2?'Great work!':'You did it!';
+  $('complete-next').textContent=dailyChallenge?'Back to Menu →':level<50?'Next Level →':'Replay Level 50 →';
+  showAppScreen('level-complete-screen');
+}
+function startNextLevel(){
+  if(dailyChallenge){openMainMenu();return}
+  if(level<50)openLevelIntro(level+1);else openLevelIntro(50);
+}
+function runBootSequence(){
+  showAppScreen('splash-screen');
+  let bootSkipped=false,loadingTimer=0,splashTimer=0;
+  const skip=()=>{bootSkipped=true;clearTimeout(splashTimer);clearTimeout(loadingTimer);openMainMenu()};
+  document.querySelectorAll('[data-boot-skip]').forEach(b=>b.onclick=skip);
+  splashTimer=setTimeout(()=>{
+    if(bootSkipped)return;
+    showAppScreen('loading-screen');
+    const assets=[];
+    for(const fruitName of ['strawberry','orange','apple','grapes','mango']){
+      for(const mood of ['happy','scared','celebrate'])assets.push(`assets/character-${fruitName}-${mood}.png`);
+    }
+    let finished=0;const total=assets.length;const progress=$('loading-progress'),percent=$('loading-percent'),caption=$('loading-caption');
+    const update=()=>{const value=Math.min(100,Math.round(finished/total*100));progress.style.width=value+'%';percent.textContent=value+'%';caption.textContent=value<100?'Loading fruit friends and game art':'Everything is ready!';};
+    if(!total){openMainMenu();return;}
+    loadingTimer=setTimeout(()=>{if(!bootSkipped)openMainMenu()},2400);
+    assets.forEach(src=>{const img=new Image();img.onload=img.onerror=()=>{if(bootSkipped)return;finished++;update();if(finished>=total){clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>{if(!bootSkipped)openMainMenu()},250)}};img.src=src;});
+  },850);
+  window.addEventListener('pagehide',()=>{clearTimeout(splashTimer);clearTimeout(loadingTimer)},{once:true});
+}
+function dailyDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function openDailyChallenge(){
+  const key=dailyDateKey(),parts=key.split('-').map(Number),stamp=parts[0]*10000+parts[1]*100+parts[2];
+  const date=new Date(parts[0],parts[1]-1,parts[2]);
+  const dayNumber=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+  dailySeedValue=stamp*97+dayNumber;const pool=Math.max(1,highestUnlocked);
+  const dailyLevel=1+(dayNumber%pool);
+  openLevelIntro(dailyLevel,'daily');
+  $('intro-description').textContent=dailyDone[key]?`You earned ${dailyDone[key]} star${dailyDone[key]===1?'':'s'} on today’s puzzle. Replay it to improve your result.`:'A special daily layout, freshly shuffled for today. Complete it for a daily star reward.';
+}
+function openAudioSettings(){
+  document.body.classList.add('menu-settings-open');$('audio-panel').hidden=false;$('audio-settings').setAttribute('aria-expanded','true');updateAudioUI();startBackgroundMusic();
+}
+$('menu-play').onclick=()=>{dailyChallenge=false;playSound('click',{gain:.5});openLevelIntro(savedContinueLevel(),'normal')};
+$('menu-levels').onclick=()=>{dailyChallenge=false;playSound('click',{gain:.5});openLevelMap()};
+$('menu-daily').onclick=()=>{playSound('click',{gain:.5});openDailyChallenge()};
+$('menu-settings').onclick=openAudioSettings;
+$('menu-howto').onclick=()=>showAppScreen('howto-screen');
+$('menu-credits').onclick=()=>showAppScreen('credits-screen');
+$('map-back').onclick=openMainMenu;
+$('intro-back').onclick=openLevelMap;
+$('intro-start').onclick=startSelectedLevel;
+$('complete-next').onclick=startNextLevel;
+$('complete-replay').onclick=()=>openLevelIntro(level,dailyChallenge?'daily':'normal');
+$('complete-map').onclick=()=>{dailyChallenge=false;openLevelMap()};
+$('complete-home').onclick=openMainMenu;
+$('howto-back').onclick=openMainMenu;
+$('howto-play').onclick=()=>{dailyChallenge=false;openLevelIntro(savedContinueLevel(),'normal')};
+$('credits-back').onclick=openMainMenu;
+$('game-menu').onclick=()=>showAppScreen('pause-screen');
+$('pause-resume').onclick=()=>{showAppScreen('');document.body.classList.add('playing')};
+$('pause-restart').onclick=()=>{showAppScreen('');document.body.classList.add('playing');$('reset').click()};
+$('pause-levels').onclick=openLevelMap;
+$('pause-home').onclick=openMainMenu;
+$('vibration-toggle').onchange=e=>{vibrationEnabled=e.target.checked;persistGamePreferences();if(vibrationEnabled)vibrate(18)};
+$('motion-toggle').onchange=e=>{animationsEnabled=e.target.checked;persistGamePreferences();updateAudioUI()};
+const TUTORIAL_STEPS=[
+  {icon:'👆',title:'Drag fruit into the crate',text:'Drag any fruit piece from the tray into an empty space in the wooden crate.',example:'GREEN = fits   ·   RED = blocked'},
+  {icon:'✂️',title:'Cutting comes a little later',text:'Your first few levels teach placement with no cuts. Later, a fruit may have an extra extension. Tap Hint to see the exact glowing seam, then tap that seam to cut.',example:'The face and hands stay with the original character tile.'},
+  {icon:'🗑️',title:'Watch the fruit get recycled',text:'Fill every space in the crate. The recycling bin opens automatically and sweeps every leftover fruit from the tray into the bin.',example:'The lid closes after the last fruit, then your level-complete reward appears.'},
+  {icon:'↶',title:'Use your game tools',text:'Undo reverses your last move or cut. Restart resets the current level. Hint shows the next step from the level’s verified solution, or recommends Undo if a move blocks it. Sound turns game sounds on or off. Tap “How to play” any time to see these tips again.',example:'You are ready! Have fun filling the crate.'}
+];
+function updateTutorial(){
+  const step=TUTORIAL_STEPS[tutorialStep];
+  $('tutIcon').textContent=step.icon;$('tutTitle').textContent=step.title;$('tutText').textContent=step.text;$('tutExample').textContent=step.example;
+  $('tutDots').innerHTML=TUTORIAL_STEPS.map((_,i)=>`<i class="${i===tutorialStep?'active':''}"></i>`).join('');
+  $('tutBack').disabled=tutorialStep===0;$('tutSkip').hidden=tutorialStep===TUTORIAL_STEPS.length-1;
+  $('tutNext').textContent=tutorialStep===TUTORIAL_STEPS.length-1?'Let’s play!':'Next';
+}
+function openTutorial(){
+  tutorialStep=0;updateTutorial();$('tutorial').hidden=false;document.body.classList.add('modal-open');
+}
+function closeTutorial(){
+  $('tutorial').hidden=true;document.body.classList.remove('modal-open');tutorialSeen=true;
+  try{localStorage.setItem('fruit-crate-tutorial-v1','1')}catch(e){}
+  if(level===1&&!firstPlacement){hintMessage='Drag a fruit piece into the crate. Green = fits · Red = blocked';render();showHandHint()}
+}
+$('tutBack').onclick=()=>{if(tutorialStep>0){tutorialStep--;updateTutorial()}};
+$('tutNext').onclick=()=>{if(tutorialStep<TUTORIAL_STEPS.length-1){tutorialStep++;updateTutorial()}else closeTutorial()};
+$('tutSkip').onclick=closeTutorial;
+$('help').onclick=openTutorial;
+$('tutorial').addEventListener('click',e=>{if(e.target===$('tutorial'))return});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tutorial').hidden)closeTutorial()});
+addEventListener('pointerdown',e=>{
+  if(cleaning)return;
+  $('hand')?.remove();
+  const t=e.target.closest('.tile');if(!t||drag)return;
+  e.preventDefault();
+  try{t.setPointerCapture(e.pointerId)}catch(err){}
+  if(hintState){clearHint();hintMessage='';}
+  if(cutting){snip(t,e);return}
+  const i=+t.dataset.p,p=pieces[i];if(!p||p.gone)return;
+  const r=t.getBoundingClientRect(),el=shape(i,'scared');
+  // Tray cells are intentionally compact, but the held piece must use the
+  // exact board cell size so its footprint and snap coordinates match 1:1.
+  const heldCell=S;
+  el.id='ghost';el.style.setProperty('--s',heldCell+'px');document.body.append(el);
+  drag={i,el,x:e.clientX,y:e.clientY,gx:+t.dataset.cx+(e.clientX-r.left)/r.width,gy:+t.dataset.cy+(e.clientY-r.top)/r.height,cellSize:heldCell,lift:e.pointerType==='touch'?Math.min(heldCell*.06,2):0,originPos:p.pos?[...p.pos]:null};
+  t.closest('.piece').style.opacity=.22;
+  const result=target(e);preview(result);playSound('pickup',{gain:.48});
+});
+addEventListener('pointermove',e=>{
+  if(cutting&&!drag&&$('scissors-cursor'))showScissorsCursor(e.clientX,e.clientY);
+  if(!drag)return;
+  const result=target(e);preview(result);look(mid(drag.el));
+});
+addEventListener('pointerup',e=>{
+  if(cleaning){if(drag){drag.el.remove();drag=null;preview(null)}return}
+  if(!drag)return;
+  const result=target(e),d=drag,p=pieces[d.i],wasPlaced=!!d.originPos;
+  const tap=Math.hypot(e.clientX-d.x,e.clientY-d.y)<7;
+  const bin=$('bin').getBoundingClientRect(),inBin=e.clientX>bin.left&&e.clientX<bin.right&&e.clientY>bin.top&&e.clientY<bin.bottom;
+  const canDiscard=!wasPlaced&&full()&&inBin;
+  const before=JSON.stringify([pieces,cuts]);
+  focus=mid(d.el);drag=null;d.el.remove();preview(null);
+  if(tap){
+    if(wasPlaced){p.pos=null;p.emotion='surprised';hintMessage='Piece returned to the tray. Drag it back whenever you are ready.'}
+  }else if(result.valid){
+    p.pos=result.at;p.hurt=false;p.emotion='excited';fresh=d.i;firstPlacement=true;hintMessage='Great placement! Keep filling the green spaces.';
+    playSound('place',{gain:.78});vibrate(20);
+    setTimeout(()=>{if(pieces.includes(p)){p.emotion='happy';render()}},650);
+  }else if(canDiscard){
+    p.gone=true;p.pos=null;hintMessage='Extra fruit recycled!';splash(e.clientX,e.clientY,fruitJuice[p.f]);playSound('binDrop');
+  }else{
+    p.pos=d.originPos;hintMessage=result.valid?'':'That spot is blocked. Follow the green preview to find a fit.';
+    playSound('invalid',{gain:.72});
+  }
+  const after=JSON.stringify([pieces,cuts]);if(before!==after)past.push(before);
+  render();
+  if(done()){
+    hintMessage='';playSound('victory');splash(innerWidth/2,innerHeight/3,'#ffd34e');
+  }
+});
+addEventListener('pointercancel',()=>{if(drag){drag.el.remove();drag=null;preview(null);render()}});
+setInterval(()=>{
+  const f=document.querySelectorAll('.face');
+  if(!drag&&f.length)look(mid(rnd([...f])));
+},2200);
+$('cut').onclick=()=>{
+  clearHint();
+  if(!cuts){hintMessage='No cuts left in this level. Use Undo or Restart to try again.';render();return}
+  cutting=!cutting;hintMessage='';render();if(cutting)showScissorsCursor();else $('scissors-cursor')?.remove();
+};
+$('hint').onclick=showHint;
+$('hint-guide-close').onclick=()=>{clearHint();hintMessage='';render()};
+$('undo').onclick=()=>{
+  clearHint();
+  if(past.length){[pieces,cuts]=JSON.parse(past.pop());pieces.forEach(p=>{delete p.hurt;delete p.emotion});cutting=false;fresh=-1;hintMessage='Last move undone.';render()}
+};
+$('reset').onclick=()=>{
+  sessionRestarts++;cleanupEpoch++;cleanupStarted=false;cleaning=false;cleanupFinished=false;document.body.classList.remove('cleaning');$('bin').classList.remove('open','shake');clearHint();pieces=JSON.parse(start);cuts=(LEVEL_SETTINGS[level-1]||LEVEL_SETTINGS[LEVEL_SETTINGS.length-1]).extensions;past=[];cutting=false;fresh=-1;trayPageIndex=0;firstPlacement=false;hintMessage='Level restarted. Try a new arrangement.';render();showHandHint();
+};
+$('next').onclick=()=>{clearHint();startNextLevel()};
+$('audio-settings').onclick=()=>{
+  const panel=$('audio-panel');panel.hidden=!panel.hidden;$('audio-settings').setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden){updateAudioUI();startBackgroundMusic();}
+};
+$('audio-close').onclick=()=>{$('audio-panel').hidden=true;document.body.classList.remove('menu-settings-open');$('audio-settings').setAttribute('aria-expanded','false');playSound('click',{gain:.4})};
+$('music-volume').oninput=e=>{musicVolume=Number(e.target.value)/100;$('music-value').textContent=e.target.value+'%';if(musicPlayer)musicPlayer.volume=musicVolume;persistAudioSettings();if(!muted&&musicVolume>0)startBackgroundMusic()};
+$('sfx-volume').oninput=e=>{sfxVolume=Number(e.target.value)/100;$('sfx-value').textContent=e.target.value+'%';persistAudioSettings();playSound('click',{gain:.35})};
+$('sound').onclick=()=>{muted=!muted;persistAudioSettings();updateAudioUI();if(!muted){startBackgroundMusic();playSound('click',{gain:.65})}};
+// Give every button a subtle tactile click, while the action-specific sound remains layered above it.
+document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('button').id!=='sound')playSound('click',{gain:.34})},true);
+updateAudioUI();
+addEventListener('resize',()=>{if(!drag&&document.body.classList.contains('playing')){trayPlan=makeTrayPlan(pieces.filter(p=>!p.pos&&!p.gone),cuts);render()}});
+
+// Stage B starts at the splash screen; gameplay begins only after the player chooses a level.
+runBootSequence();
+</script>
+
+<script>
+// Register the app's offline service worker on HTTPS hosting (GitHub Pages).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(() => console.info('Fruit Crate offline support is ready.'))
+      .catch(error => console.warn('Fruit Crate service worker registration failed:', error));
+  });
+}
+</script>
+</body>
+</html>
